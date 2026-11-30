@@ -4,16 +4,16 @@
  */
 export const theme = {
   colors: {
-    background: '#1b1035',
-    surface: '#2a1a52',
-    text: '#fff8e7',
-    muted: '#b9a9d9',
-    accent: '#ffcc33',
-    danger: '#ff5a5f',
-    stripeA: '#e63946',
-    stripeB: '#fff8e7',
-    water: '#5ec8f2',
-    wood: '#8a5a3b',
+    background: '#0b1530',
+    surface: '#16244a',
+    text: '#eef6ff',
+    muted: '#9fb3cf',
+    accent: '#f4b942',
+    danger: '#ff4d4f',
+    stripeA: '#c8303f',
+    stripeB: '#f7f2e6',
+    water: '#a9ddf2',
+    wood: '#7b5a40',
   },
   font: {
     family: '"Trebuchet MS", "Segoe UI", system-ui, sans-serif',

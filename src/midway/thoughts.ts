@@ -2,8 +2,9 @@
  * Thought bubbles over the visitors on the midway. Plain functions with no
  * canvas or DOM, so Vitest can run them.
  *
- * Bubbles come one at a time at an irregular pace, and only a few are ever up
- * at once, so a busy midway never buries the player in chatter.
+ * Bubbles come one at a time at a quick, irregular pace, so several visitors
+ * across the screen are thinking at once, but never so many that they bury the
+ * midway in chatter.
  */
 
 import type { Look } from './render';
@@ -49,10 +50,10 @@ export const CROWD: Persona = {
 export const FAMOUS_VISITORS: readonly Persona[] = [];
 
 /** The most bubbles on screen at once, however many visitors there are. */
-export const MAX_BUBBLES = 2;
+export const MAX_BUBBLES = 5;
 /** Seconds between one bubble appearing and the next: somewhere in this range. */
-export const MIN_GAP = 2.5;
-export const MAX_GAP = 7;
+export const MIN_GAP = 0.6;
+export const MAX_GAP = 2;
 /** Seconds a bubble stays up. */
 export const BUBBLE_TIME = 4.5;
 /** Two bubbles never sit closer than this many tiles, so they don't overlap. */

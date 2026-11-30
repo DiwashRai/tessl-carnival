@@ -3,16 +3,18 @@ import {
   archBounds,
   BOOTH_SIGN_HEIGHT,
   boothBounds,
+  createStars,
   drawArch,
   drawBooth,
   drawBunting,
-  drawCloud,
   drawFloaters,
+  drawFogBank,
   drawFrontHedge,
   drawField,
   drawGroundLayer,
   drawProp,
   drawSnow,
+  drawStar,
   drawWalker,
   groundBounds,
   HORIZON,
@@ -22,8 +24,8 @@ import {
   thoughtBubble,
   visitorLook,
   type Box,
-  type Cloud,
   type Floater,
+  type FogBank,
   type GroundLayer,
 } from './render';
 import { createSnow } from './snow';
@@ -44,6 +46,7 @@ import {
   inputDirection,
   layoutMidway,
   pathToBooth,
+  seededRandom,
   strollTiles,
   toScreen,
   toTile,
@@ -114,11 +117,12 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
   const visitors = createVisitors(map, 9 + FAMOUS_VISITORS.length, Math.random);
   const personas = castPersonas(visitors.length);
   const thoughts = createThoughts(Math.random);
-  const clouds: Cloud[] = Array.from({ length: 9 }, (_, i) => ({
-    x: i / 9 + Math.random() * 0.08,
+  const stars = createStars(90, seededRandom(1851));
+  const fogBanks: FogBank[] = Array.from({ length: 7 }, (_, i) => ({
+    x: i / 7 + Math.random() * 0.08,
     y: Math.random(),
-    size: 0.7 + Math.random() * 0.6,
-    speed: 3 + Math.random() * 4,
+    length: 1 + Math.random() * 1.2,
+    speed: 1 + Math.random() * 2,
   }));
   const floaters: Floater[] = [];
   const snow = createSnow(Math.random);
@@ -291,7 +295,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
   };
 
   const draw = (t: number) => {
-    // The sky, and clouds drifting slowly behind the midway.
+    // The night sky, its stars, and fog banks drifting slowly along the horizon.
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const horizon = (HORIZON - camera.y) * zoom;
     const sky = ctx.createLinearGradient(0, horizon - 260 * zoom, 0, horizon);
@@ -301,14 +305,21 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     ctx.fillRect(0, 0, canvas.clientWidth, Math.max(0, horizon + 2));
 
     ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, 0);
-    const span = view.w + 200;
-    for (const cloud of clouds) {
+    const skyline = HORIZON - camera.y;
+    const starSpan = view.w + 40;
+    for (const star of stars) {
+      const x = ((((star.x * starSpan - camera.x * 0.05) % starSpan) + starSpan) % starSpan) - 20;
+      const y = skyline - 20 - star.y * Math.max(0, skyline - 20);
+      if (y < skyline - 12) drawStar(ctx, x, y, star.size);
+    }
+
+    const span = view.w + 300;
+    for (const fog of fogBanks) {
       const x =
-        ((((cloud.x * span - camera.x * 0.3 + (calm ? 0 : t * cloud.speed)) % span) + span) %
-          span) -
-        100;
-      const y = HORIZON - camera.y - 50 - cloud.y * 100;
-      drawCloud(ctx, x, y, cloud.size);
+        ((((fog.x * span - camera.x * 0.3 + (calm ? 0 : t * fog.speed)) % span) + span) % span) -
+        150;
+      const y = skyline - 6 - fog.y * 28;
+      drawFogBank(ctx, x, y, fog.length);
     }
 
     // Snap the camera to whole device pixels so the pre-drawn ground stays crisp.
