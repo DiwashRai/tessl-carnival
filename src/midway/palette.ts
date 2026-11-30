@@ -3,9 +3,9 @@ import { theme } from '../carnival';
 const { colors } = theme;
 
 /**
- * The midway map's daytime palette. Tent reds, creams and golds come from the
- * carnival theme; the sky, snow, ice paths and other scenery shades only the map
- * uses live here.
+ * The midway map's daytime palette. Tent reds, creams and golds, the lakebed,
+ * chalet wood and frost come from the carnival theme; the sky, ice paths and
+ * other scenery shades only the map uses live here.
  */
 export const palette = {
   // Under the ice: lit water just below it, darkening towards the horizon.
@@ -15,23 +15,24 @@ export const palette = {
   iceCeilingTop: colors.text,
   iceCrack: '#7dbbd6',
   skaterShadow: '#0c2233',
-  haze: '#8794a8',
 
-  snow: '#e8eef5',
-  snowDark: '#cdd8e6',
-  snowEdge: '#b9c7d8',
-  snowLight: '#f6f9fc',
-  ice: '#c9d6e2',
-  iceShade: '#a9bacb',
-  snowbank: '#e4ebf3',
-  snowbankDark: '#c3d0e0',
-  snowbankLight: '#fbfdff',
+  // The frozen lakebed the fair stands on, with lighter ice trodden into paths.
+  lakebed: colors.lakebed,
+  lakebedDark: '#173c54',
+  lakebedHaze: '#3b6a86',
+  icePath: '#4f88a8',
+  icePathEdge: '#3a7091',
+  icePathCrack: '#2c5f80',
+  snowbank: '#cfe3ee',
+  snowbankDark: '#a3c2d4',
+  snowbankLight: colors.text,
   hedge: '#6f9a2c',
   hedgeDark: '#5a8122',
   hedgeLight: '#86b236',
   shadow: 'rgba(40, 70, 120, 0.22)',
 
   red: colors.stripeA,
+  fuse: colors.danger,
   redShade: '#b8283a',
   cream: colors.stripeB,
   creamShade: '#e3d9c2',
@@ -44,6 +45,11 @@ export const palette = {
   pinkShade: '#e076a4',
   purple: '#c084fc',
   wood: colors.wood,
+  chaletWood: colors.chaletWood,
+  chaletWoodShade: '#3a2920',
+  darkWood: colors.darkWood,
+  frost: colors.frostGlow,
+  frostShade: '#6aa6c2',
   woodDark: '#6b4429',
   woodLight: '#b7834f',
   board: '#c8955b',
@@ -52,6 +58,8 @@ export const palette = {
   snowShade: '#d3e1f0',
   ghostGlow: '#bfeafc',
   lamplight: '#ffd27a',
+  /** The inside of a booth's window, warm in lantern light. */
+  windowLit: '#8c5a2e',
   metal: '#e9e4f2',
   metalShade: '#b9b0cc',
   ink: colors.background,
