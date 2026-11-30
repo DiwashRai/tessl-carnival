@@ -4,7 +4,7 @@ const { colors } = theme;
 
 /**
  * The midway map's daytime palette. Tent reds, creams and golds come from the
- * carnival theme; the sky, grass, paths and other scenery shades only the map
+ * carnival theme; the sky, snow, ice paths and other scenery shades only the map
  * uses live here.
  */
 export const palette = {
@@ -14,16 +14,19 @@ export const palette = {
   cloudShade: '#94d8f4',
   haze: '#5fc3b8',
 
-  grass: '#a5c43a',
-  grassDark: '#8aab2a',
-  grassEdge: '#7a9a22',
-  grassLight: '#b6d24c',
-  path: '#f3e28e',
-  pathShade: '#e2cd70',
+  snow: '#e8eef5',
+  snowDark: '#cdd8e6',
+  snowEdge: '#b9c7d8',
+  snowLight: '#f6f9fc',
+  ice: '#c9d6e2',
+  iceShade: '#a9bacb',
+  snowbank: '#e4ebf3',
+  snowbankDark: '#c3d0e0',
+  snowbankLight: '#fbfdff',
   hedge: '#6f9a2c',
   hedgeDark: '#5a8122',
   hedgeLight: '#86b236',
-  shadow: 'rgba(60, 90, 10, 0.28)',
+  shadow: 'rgba(40, 70, 120, 0.22)',
 
   red: colors.stripeA,
   redShade: '#b8283a',
