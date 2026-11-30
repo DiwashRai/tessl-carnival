@@ -139,21 +139,26 @@ function scallops(
   }
 }
 
-/** Little triangular flags hanging along a line of screen points. */
+/**
+ * A string of fairy lights along a line of screen points: a thin wire with a
+ * small round bulb hanging from the middle of each span, twinkling slowly.
+ */
 function flags(ctx: Ctx, points: readonly Pt[], t: number, size = 5, phase = 0) {
-  let n = 0;
+  stroke(ctx, points, palette.woodDark, 0.6);
+  const r = size * 0.32;
   for (let i = 0; i < points.length - 1; i++) {
     const [x0, y0] = points[i];
     const [x1, y1] = points[i + 1];
-    const flutter = Math.sin(t * 4 + i * 0.9 + phase) * 1.2;
-    ctx.fillStyle = palette.bunting[n++ % palette.bunting.length];
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(x1, y1);
-    ctx.lineTo((x0 + x1) / 2 + flutter, (y0 + y1) / 2 + size * 1.4);
-    ctx.closePath();
-    ctx.fill();
+    const x = (x0 + x1) / 2;
+    const y = (y0 + y1) / 2 + r * 1.3;
+    const color = palette.lights[i % palette.lights.length];
+    const glow = 0.5 + 0.5 * Math.sin(t * 1.6 + i * 2.3 + phase);
+    ctx.globalAlpha = 0.12 + 0.2 * glow;
+    oval(ctx, x, y, r * 2.6, r * 2.6, color);
+    ctx.globalAlpha = 0.6 + 0.4 * glow;
+    oval(ctx, x, y, r, r, color);
   }
+  ctx.globalAlpha = 1;
 }
 
 function flag(ctx: Ctx, x: number, y: number, t: number, color: string, size = 1) {
@@ -532,7 +537,7 @@ function bigTop(ctx: Ctx, prop: Prop, t: number) {
   const cy = prop.y + prop.h / 2;
   roundTent(ctx, cx, cy, 1.9, 38, 46, RED, t, palette.red);
   const c = at(cx, cy);
-  // A second ring of bunting, and gold lights round the wall.
+  // A second ring of fairy lights, and gold lights round the wall.
   ringFlags(ctx, c, 1.5, 38 + 22, t, 12);
   for (let i = 0; i < 9; i++) {
     const angle = 0.2 + (i / 8) * (Math.PI - 0.4);
@@ -1257,7 +1262,7 @@ function buntingPole(ctx: Ctx, prop: Prop) {
   knob(ctx, x, y - POLE_HEIGHT - 1);
 }
 
-/** Bunting between the poles, skipping any strung outside the view. */
+/** Fairy lights between the poles, skipping any strung outside the view. */
 export function drawBunting(ctx: Ctx, map: MidwayMap, t: number, view: Box) {
   map.bunting.forEach(([a, b], n) => {
     const p = at(a.x + 0.5, a.y + 0.5, POLE_HEIGHT - 2);
@@ -1271,7 +1276,6 @@ export function drawBunting(ctx: Ctx, map: MidwayMap, t: number, view: Box) {
       const s = i / count;
       points.push([lerp(p[0], q[0], s), lerp(p[1], q[1], s) + 4 * sag * s * (1 - s)]);
     }
-    stroke(ctx, points, palette.woodDark, 0.6);
     flags(ctx, points, t, 4, n);
   });
 }
