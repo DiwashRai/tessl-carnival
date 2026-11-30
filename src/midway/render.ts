@@ -1805,3 +1805,37 @@ export function label(ctx: Ctx, text: string, x: number, y: number) {
   ctx.textBaseline = 'middle';
   ctx.fillText(text, x, y + 1);
 }
+
+/**
+ * A thought bubble with a line of text, its trail of little puffs leading down
+ * to a visitor's head at a screen point.
+ */
+export function thoughtBubble(ctx: Ctx, text: string, x: number, y: number, alpha: number) {
+  const { colors, radius } = theme;
+  ctx.globalAlpha = alpha;
+  ctx.font = canvasFont('small');
+  const width = ctx.measureText(text).width + 20;
+  const height = theme.font.small + 12;
+  const top = y - 16 - height;
+  ctx.fillStyle = colors.text;
+  ctx.strokeStyle = colors.muted;
+  ctx.lineWidth = 1.5;
+  for (const [dx, dy, r] of [
+    [2, -4, 2.5],
+    [5, -10, 4],
+  ]) {
+    ctx.beginPath();
+    ctx.arc(x + dx, y + dy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.roundRect(x - width / 2, top, width, height, Math.min(radius, height / 2));
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = colors.background;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, top + height / 2 + 1);
+  ctx.globalAlpha = 1;
+}
