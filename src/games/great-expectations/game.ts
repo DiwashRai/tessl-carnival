@@ -170,10 +170,10 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 function drawDickens(ctx: CanvasRenderingContext2D, x: number, y: number) {
   const { colors } = theme;
   // Legs and coat.
-  ctx.fillStyle = colors.muted;
+  ctx.fillStyle = colors.surface;
   ctx.fillRect(x - 14, y + 110, 11, 50);
   ctx.fillRect(x + 3, y + 110, 11, 50);
-  ctx.fillStyle = colors.surface;
+  ctx.fillStyle = colors.lakebed;
   ctx.beginPath();
   ctx.moveTo(x - 30, y + 40);
   ctx.quadraticCurveTo(x, y + 24, x + 30, y + 40);
@@ -184,7 +184,7 @@ function drawDickens(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.fillRect(x - 46, y + 40, 14, 54);
   ctx.fillRect(x + 32, y + 40, 14, 54);
   // Hands, and the book.
-  ctx.fillStyle = colors.water;
+  ctx.fillStyle = colors.frostSkin;
   ctx.beginPath();
   ctx.arc(x - 39, y + 98, 8, 0, Math.PI * 2);
   ctx.arc(x + 39, y + 98, 8, 0, Math.PI * 2);
@@ -194,7 +194,7 @@ function drawDickens(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.fillStyle = colors.background;
   ctx.fillRect(x + 46, y + 80, 2, 26);
   // Head, swept grey hair and the long beard.
-  ctx.fillStyle = colors.water;
+  ctx.fillStyle = colors.frostSkin;
   ctx.beginPath();
   ctx.arc(x, y, 28, 0, Math.PI * 2);
   ctx.fill();
@@ -214,7 +214,7 @@ function drawDickens(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.closePath();
   ctx.fill();
   // Red cravat.
-  ctx.fillStyle = colors.stripeA;
+  ctx.fillStyle = colors.danger;
   ctx.beginPath();
   ctx.moveTo(x - 8, y + 44);
   ctx.lineTo(x + 8, y + 44);
@@ -253,7 +253,7 @@ function draw(ctx: CanvasRenderingContext2D, state: GreatExpectationsState) {
   }
 
   // The lectern Dickens stands behind.
-  ctx.fillStyle = colors.wood;
+  ctx.fillStyle = colors.chaletWood;
   ctx.fillRect(40, 400, 170, 40);
   drawDickens(ctx, 125, 140);
 
