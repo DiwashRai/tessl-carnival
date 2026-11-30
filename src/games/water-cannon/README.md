@@ -1,11 +1,16 @@
-# Water Cannon
+# Nelson's Snowball Cannon
 
-Soak the targets on the three rails before your tank runs dry.
+Pelt the targets on the three rails with snowballs before you run out. Horatio
+Nelson stands by the cannon with his telescope raised: "I see no targets."
+
+The booth's id is still `water-cannon`, so it plays at `#/play/water-cannon` and
+keeps the scores saved under that name.
 
 ## How to play
 
-- Move the mouse to aim the cannon, and click to fire a shot of water.
-- You have 15 shots. The game ends when the tank is empty and the last shot has landed.
+- Move the mouse to aim the cannon, and click to fire a snowball.
+- You have 15 snowballs. The game ends when they are all gone and the last one
+  has landed.
 - Click again on the game over screen to play another round.
 
 ## Scoring
@@ -18,12 +23,8 @@ Each target scores 10 points for every 60 px/s of speed, rounded up:
 | Middle | 120 px/s | 20     |
 | Bottom | 60 px/s  | 10     |
 
-Your final score is saved to the carnival's score board when the game ends.
-
-## Options
-
-Add `?shots=25` to the page URL to change the size of the tank, for example
-`http://localhost:5173/?shots=25#/play/water-cannon`.
+A target you hit goes back to the start of its rail. Your final score is saved
+to the carnival's score board when the game ends.
 
 ## Files
 
