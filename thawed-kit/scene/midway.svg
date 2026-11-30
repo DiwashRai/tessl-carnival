@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" width="1280" height="800" role="img" aria-label="A winter fair on a frozen lakebed beneath a ceiling of ice, with a glowing wheel, wooden chalets and frost-pale figures in period dress walking about">
+<defs>
+<g id="chalet">
+<ellipse cx="45" cy="82" rx="52" ry="8" fill="#E6F4FA" opacity="0.18"></ellipse>
+<rect x="10" y="36" width="70" height="44" fill="#4A3428"></rect>
+<polygon points="0,40 45,8 90,40" fill="#2B1D17"></polygon>
+<polygon points="0,40 45,8 90,40 80,40 45,18 10,40" fill="#E6F4FA"></polygon>
+<rect x="24" y="48" width="42" height="18" fill="#F2B45A"></rect>
+<rect x="20" y="66" width="50" height="4" fill="#2B1D17"></rect>
+<circle cx="45" cy="57" r="30" fill="#F2B45A" opacity="0.12"></circle>
+</g>
+<g id="ghost">
+<rect x="12" y="34" width="5" height="12" fill="#5C6B80"></rect>
+<rect x="19" y="34" width="5" height="12" fill="#5C6B80"></rect>
+<path d="M8 20h20l2 18H6z"></path>
+<circle cx="18" cy="11" r="9" fill="#B9D6CC"></circle>
+<path d="M9 9a9 9 0 0 1 18 0z" fill="#E6F4FA"></path>
+<rect x="13" y="10" width="3" height="3" fill="#071521"></rect>
+<rect x="20" y="10" width="3" height="3" fill="#071521"></rect>
+</g>
+<g id="skater">
+<ellipse cx="0" cy="0" rx="16" ry="5" fill="#16384F" opacity="0.55"></ellipse>
+<line x1="-22" y1="3" x2="-8" y2="1" stroke="#16384F" stroke-width="2" opacity="0.5"></line>
+</g>
+</defs>
+<rect x="0" y="0" width="1280" height="800" fill="#071521"></rect>
+<rect x="0" y="0" width="1280" height="420" fill="#0A1E30"></rect>
+<polygon points="300,96 420,96 560,800 200,800" fill="#9FD8F0" opacity="0.05"></polygon>
+<polygon points="820,96 900,96 1120,800 860,800" fill="#9FD8F0" opacity="0.05"></polygon>
+<polygon points="0,0 1280,0 1280,84 1210,104 1130,82 1040,110 960,88 870,106 760,84 660,112 560,86 450,108 350,84 250,110 150,88 60,106 0,90" fill="#BFE6F5"></polygon>
+<rect x="0" y="0" width="1280" height="26" fill="#E6F4FA"></rect>
+<polyline points="120,26 180,60 160,96" fill="none" stroke="#7DBBD6" stroke-width="2"></polyline>
+<polyline points="700,26 740,54 800,62 830,92" fill="none" stroke="#7DBBD6" stroke-width="2"></polyline>
+<polyline points="1060,26 1030,58 1070,96" fill="none" stroke="#7DBBD6" stroke-width="2"></polyline>
+<use href="#skater" x="260" y="52"></use>
+<use href="#skater" x="520" y="64"></use>
+<use href="#skater" x="910" y="48"></use>
+<use href="#skater" x="1140" y="62"></use>
+<polygon points="200,100 212,150 224,104" fill="#BFE6F5"></polygon>
+<polygon points="480,100 490,170 502,100" fill="#BFE6F5"></polygon>
+<polygon points="620,106 628,140 638,108" fill="#BFE6F5"></polygon>
+<polygon points="800,98 812,160 824,96" fill="#BFE6F5"></polygon>
+<polygon points="1090,96 1100,146 1112,92" fill="#BFE6F5"></polygon>
+<polygon points="100,560 640,800 1180,560 1180,540 640,780 100,540" fill="#0C2233"></polygon>
+<polygon points="640,300 1180,540 640,780 100,540" fill="#16384F" stroke="#9FD8F0" stroke-width="2"></polygon>
+<polygon points="640,340 1090,540 640,740 190,540" fill="#1E4A66"></polygon>
+<polygon points="640,420 700,447 370,594 310,567" fill="#2A6283" opacity="0.7"></polygon>
+<polygon points="580,447 640,420 970,567 910,594" fill="#2A6283" opacity="0.7"></polygon>
+<polyline points="330,500 420,470 450,520" fill="none" stroke="#9FD8F0" stroke-width="1.5" opacity="0.5"></polyline>
+<polyline points="820,640 880,610 930,630" fill="none" stroke="#9FD8F0" stroke-width="1.5" opacity="0.5"></polyline>
+<circle cx="640" cy="300" r="132" fill="#9FD8F0" opacity="0.08"></circle>
+<line x1="640" y1="300" x2="585" y2="450" stroke="#7DBBD6" stroke-width="6"></line>
+<line x1="640" y1="300" x2="695" y2="450" stroke="#7DBBD6" stroke-width="6"></line>
+<circle cx="640" cy="300" r="112" fill="none" stroke="#9FD8F0" stroke-width="6"></circle>
+<circle cx="640" cy="300" r="86" fill="none" stroke="#9FD8F0" stroke-width="2" opacity="0.6"></circle>
+<line x1="528" y1="300" x2="752" y2="300" stroke="#9FD8F0" stroke-width="2"></line>
+<line x1="640" y1="188" x2="640" y2="412" stroke="#9FD8F0" stroke-width="2"></line>
+<line x1="561" y1="221" x2="719" y2="379" stroke="#9FD8F0" stroke-width="2"></line>
+<line x1="719" y1="221" x2="561" y2="379" stroke="#9FD8F0" stroke-width="2"></line>
+<circle cx="640" cy="300" r="12" fill="#E6F4FA"></circle>
+<circle cx="640" cy="188" r="10" fill="#F2B45A"></circle>
+<circle cx="719" cy="221" r="10" fill="#F2B45A"></circle>
+<circle cx="752" cy="300" r="10" fill="#F2B45A"></circle>
+<circle cx="719" cy="379" r="10" fill="#F2B45A"></circle>
+<circle cx="640" cy="412" r="10" fill="#F2B45A"></circle>
+<circle cx="561" cy="379" r="10" fill="#F2B45A"></circle>
+<circle cx="528" cy="300" r="10" fill="#F2B45A"></circle>
+<circle cx="561" cy="221" r="10" fill="#F2B45A"></circle>
+<use href="#chalet" x="390" y="372"></use>
+<use href="#chalet" x="800" y="372"></use>
+<use href="#chalet" x="235" y="448"></use>
+<use href="#chalet" x="955" y="448"></use>
+<use href="#chalet" x="345" y="528"></use>
+<use href="#chalet" x="845" y="528"></use>
+<use href="#chalet" x="465" y="600"></use>
+<use href="#chalet" x="725" y="600"></use>
+<rect x="596" y="676" width="8" height="64" fill="#2B1D17"></rect>
+<rect x="676" y="676" width="8" height="64" fill="#2B1D17"></rect>
+<rect x="582" y="660" width="116" height="28" fill="#4A3428"></rect>
+<rect x="582" y="656" width="116" height="6" fill="#E6F4FA"></rect>
+<circle cx="600" cy="700" r="6" fill="#F2B45A"></circle>
+<circle cx="680" cy="700" r="6" fill="#F2B45A"></circle>
+<use href="#ghost" x="560" y="500" fill="#4B4468"></use>
+<use href="#ghost" x="700" y="530" fill="#6A5F8C"></use>
+<use href="#ghost" x="300" y="560" fill="#2F6B4F"></use>
+<use href="#ghost" x="930" y="560" fill="#8C4A3A"></use>
+<use href="#ghost" x="622" y="610" fill="#4A5A78"></use>
+<use href="#ghost" x="480" y="450" fill="#7A5638"></use>
+<ellipse cx="300" cy="640" rx="170" ry="16" fill="#E6F4FA" opacity="0.07"></ellipse>
+<ellipse cx="980" cy="650" rx="190" ry="18" fill="#E6F4FA" opacity="0.07"></ellipse>
+<ellipse cx="640" cy="770" rx="240" ry="16" fill="#E6F4FA" opacity="0.06"></ellipse>
+<circle cx="150" cy="260" r="3" fill="#E6F4FA" opacity="0.6"></circle>
+<circle cx="230" cy="340" r="2" fill="#E6F4FA" opacity="0.6"></circle>
+<circle cx="410" cy="220" r="2" fill="#E6F4FA" opacity="0.6"></circle>
+<circle cx="880" cy="250" r="3" fill="#E6F4FA" opacity="0.6"></circle>
+<circle cx="1010" cy="330" r="2" fill="#E6F4FA" opacity="0.6"></circle>
+<circle cx="1150" cy="240" r="3" fill="#E6F4FA" opacity="0.6"></circle>
+<circle cx="1100" cy="420" r="2" fill="#E6F4FA" opacity="0.6"></circle>
+<circle cx="90" cy="430" r="2" fill="#E6F4FA" opacity="0.6"></circle>
+</svg>

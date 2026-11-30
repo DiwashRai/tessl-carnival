@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 124" width="96" height="124" role="img" aria-label="Headless woman in a green Tudor gown carrying her own head, in a French hood, under one arm">
+<path d="M34 50h28l16 70H18z" fill="#2F6B4F"></path>
+<rect x="40" y="50" width="16" height="12" fill="#B9D6CC"></rect>
+<rect x="42" y="40" width="12" height="11" fill="#B9D6CC"></rect><rect x="42" y="40" width="12" height="3" fill="#C9553F"></rect>
+<circle cx="48" cy="60" r="2.5" fill="#F2B45A"></circle>
+<rect x="62" y="54" width="8" height="32" rx="4" fill="#2F6B4F"></rect><circle cx="66" cy="88" r="5" fill="#B9D6CC"></circle>
+<path d="M34 54q-12 14-8 34" fill="none" stroke="#2F6B4F" stroke-width="8" stroke-linecap="round"></path>
+<circle cx="22" cy="88" r="16" fill="#B9D6CC"></circle>
+<path d="M5 86a17 17 0 0 1 34 0q-8-9-17-9t-17 9z" fill="#8C4A3A"></path><path d="M7 84q15-12 30 0" fill="none" stroke="#F2B45A" stroke-width="2"></path>
+<circle cx="16" cy="90" r="3" fill="#E6F4FA" stroke="#071521" stroke-width="1.5"></circle><circle cx="28" cy="90" r="3" fill="#E6F4FA" stroke="#071521" stroke-width="1.5"></circle>
+<line x1="18" y1="98" x2="26" y2="98" stroke="#071521" stroke-width="2"></line>
+</svg>

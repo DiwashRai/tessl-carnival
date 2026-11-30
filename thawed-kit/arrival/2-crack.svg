@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The ice shatters into jagged plates around a hole and the skater drops through with arms flung up" viewBox="0 0 260 190" >
+<rect x="0" y="0" width="260" height="190" fill="#071521"></rect>
+<rect x="0" y="100" width="260" height="90" fill="#9FD8F0"></rect>
+<polygon points="90,120 130,104 176,118 168,160 110,166" fill="#071521"></polygon>
+<polygon points="70,112 92,118 84,140 62,132" fill="#BFE6F5"></polygon>
+<polygon points="180,112 206,120 198,138 176,130" fill="#BFE6F5"></polygon>
+<path d="M60 150 L90 140 M176 150 L214 166 M120 104 L112 84" fill="none" stroke="#071521" stroke-width="3"></path>
+<circle cx="134" cy="112" r="9" fill="#E6F4FA"></circle>
+<rect x="125" y="122" width="18" height="26" fill="#1E4A66"></rect>
+<rect x="123" y="122" width="22" height="6" fill="#F2B45A"></rect>
+<line x1="125" y1="124" x2="112" y2="100" stroke="#1E4A66" stroke-width="5"></line>
+<line x1="143" y1="124" x2="156" y2="100" stroke="#1E4A66" stroke-width="5"></line>
+<rect x="104" y="30" width="60" height="26" fill="#C9553F"></rect>
+<rect x="110" y="38" width="48" height="10" fill="#071521"></rect>
+</svg>
