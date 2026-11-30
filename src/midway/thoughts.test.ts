@@ -42,6 +42,23 @@ describe('updateThoughts', () => {
     expect(most).toBeLessThanOrEqual(MAX_BUBBLES);
   });
 
+  it('keeps several visitors thinking at once, with new thoughts coming', () => {
+    const visitors = spreadOut(50);
+    const random = seededRandom(2);
+    const thoughts = createThoughts(random);
+    const dt = 1 / 30;
+    let started = 0;
+    let busy = 0;
+    for (let t = 0; t < 120; t += dt) {
+      updateThoughts(thoughts, visitors, castPersonas(visitors.length), dt, random);
+      if (thoughts.bubbles.some((b) => b.age === 0)) started++;
+      // After the first few seconds, count the time three or more are up.
+      if (t > 10 && thoughts.bubbles.length >= 3) busy += dt;
+    }
+    expect(started).toBeGreaterThan(120 / MAX_GAP);
+    expect(busy).toBeGreaterThan(110 / 2);
+  });
+
   it('spaces new thoughts out at an irregular pace', () => {
     const visitors = spreadOut(50);
     const { started } = run(visitors, castPersonas(visitors.length), 300);
