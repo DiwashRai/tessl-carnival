@@ -55,4 +55,10 @@ export const palette = {
   pants: ['#2d3a6b', '#3b2a4f', '#5a4a3a'],
   bunting: [colors.stripeA, colors.accent, '#2b8ccc', colors.stripeB],
   balloons: [colors.stripeA, colors.accent, '#2b8ccc', colors.water, '#f59ac0'],
+  /** Paper lanterns drifting up into the sky: amber and red. */
+  lanterns: ['#f5a83a', '#f08a24', '#e0452f', colors.stripeA],
+  lanternCap: '#4a2a28',
+  lanternLight: 'rgba(255, 236, 170, 0.75)',
+  lanternGlow: 'rgba(255, 190, 90, 0.18)',
+  snow: 'rgba(255, 255, 255, 0.85)',
 } as const;
