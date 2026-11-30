@@ -4,16 +4,22 @@
  */
 export const theme = {
   colors: {
-    background: '#0b1530',
-    surface: '#16244a',
-    text: '#eef6ff',
-    muted: '#9fb3cf',
-    accent: '#f4b942',
-    danger: '#ff4d4f',
+    // The Fair Beneath the Ice palette (thawed-kit/THEME.md).
+    background: '#071521', // Deep water
+    surface: '#0e2638', // Panel
+    text: '#e6f4fa', // Snow white
+    muted: '#bfe6f5', // Pale text
+    accent: '#f2b45a', // Lantern
+    danger: '#c9553f', // Warning red
     stripeA: '#c8303f',
     stripeB: '#f7f2e6',
-    water: '#a9ddf2',
+    water: '#9fd8f0', // Frost glow
     wood: '#7b5a40',
+    lakebed: '#1e4a66', // Lakebed ice
+    frostGlow: '#9fd8f0',
+    chaletWood: '#4a3428',
+    darkWood: '#2b1d17',
+    frostSkin: '#b9d6cc', // Frost-pale skin
   },
   font: {
     family: '"Trebuchet MS", "Segoe UI", system-ui, sans-serif',
