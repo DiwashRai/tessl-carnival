@@ -32,7 +32,7 @@ function at(x: number, y: number, z = 0): Pt {
 const ISO_RX = 16 * Math.SQRT2;
 const ISO_RY = 8 * Math.SQRT2;
 
-function poly(ctx: Ctx, points: readonly Pt[], color: string) {
+export function poly(ctx: Ctx, points: readonly Pt[], color: string) {
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
@@ -41,14 +41,14 @@ function poly(ctx: Ctx, points: readonly Pt[], color: string) {
   ctx.fill();
 }
 
-function oval(ctx: Ctx, x: number, y: number, rx: number, ry: number, color: string) {
+export function oval(ctx: Ctx, x: number, y: number, rx: number, ry: number, color: string) {
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
-function stroke(ctx: Ctx, points: readonly Pt[], color: string, width: number) {
+export function stroke(ctx: Ctx, points: readonly Pt[], color: string, width: number) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.lineCap = 'round';
@@ -1026,15 +1026,17 @@ function person(
     look.skin,
     2,
   );
-  oval(ctx, x, y - 20.5, 4, 4, look.skin);
-  ctx.fillStyle = look.hair;
-  ctx.beginPath();
-  if (options.back) ctx.arc(x, y - 20.8, 4.2, 0, Math.PI * 2);
-  else ctx.arc(x, y - 21, 4.2, Math.PI * 1.05, Math.PI * 1.95);
-  ctx.fill();
-  if (!options.back) {
-    oval(ctx, x - 1.5 + dir, y - 20.3, 0.6, 0.7, palette.ink);
-    oval(ctx, x + 1.5 + dir, y - 20.3, 0.6, 0.7, palette.ink);
+  if (!look.headless) {
+    oval(ctx, x, y - 20.5, 4, 4, look.skin);
+    ctx.fillStyle = look.hair;
+    ctx.beginPath();
+    if (options.back) ctx.arc(x, y - 20.8, 4.2, 0, Math.PI * 2);
+    else ctx.arc(x, y - 21, 4.2, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.fill();
+  }
+  if (!options.back && !look.headless) {
+    oval(ctx, x - 1.5 + dir, y - 20.3, 0.6, 0.7, look.eyes ?? palette.ink);
+    oval(ctx, x + 1.5 + dir, y - 20.3, 0.6, 0.7, look.eyes ?? palette.ink);
   }
   if (look.cap) {
     ctx.fillStyle = look.cap;
@@ -1815,6 +1817,9 @@ export interface Look {
   shirt: string;
   pants: string;
   cap?: string;
+  eyes?: string;
+  /** No head on the shoulders, for someone who carries theirs. */
+  headless?: boolean;
 }
 
 export function visitorLook(n: number): Look {
