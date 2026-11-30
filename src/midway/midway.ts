@@ -25,6 +25,7 @@ import {
   type Floater,
   type GroundLayer,
 } from './render';
+import { createJump, jumpPose, startJump, updateJump, yelpAlpha } from './jump';
 import {
   bubbleAlpha,
   castPersonas,
@@ -75,7 +76,8 @@ const MOVE_KEYS: Record<string, [number, number]> = {
   ArrowRight: [1, 0],
   KeyD: [1, 0],
 };
-const PLAY_KEYS = new Set(['KeyE', 'Enter', 'Space']);
+const PLAY_KEYS = new Set(['KeyE', 'Enter']);
+const JUMP_KEYS = new Set(['Space']);
 const DEVCON_URL =
   'https://tessl.io/devcon?utm_source=carnival&utm_medium=midway-billboard&utm_campaign=tessl-carnival';
 const MIN_QUALITY = 0.5;
@@ -90,6 +92,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
   const map = layoutMidway(options.games.map((g) => g.id));
   const names = new Map(options.games.map((g) => [g.id, g.name]));
   const player = createWalker(returnTo ?? map.spawn);
+  const jump = createJump();
   // Booths and scenery never move, so work out where each one sits once.
   const scenery: { depth: number; box: Box; booth?: BoothSlot; prop?: Prop; name: string }[] = [
     ...map.booths.map((booth) => ({
@@ -166,6 +169,9 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
       player.path = [];
       destination = undefined;
       event.preventDefault();
+    } else if (JUMP_KEYS.has(event.code) && !isControl(event.target)) {
+      event.preventDefault();
+      if (!event.repeat) startJump(jump, Math.random);
     } else if (PLAY_KEYS.has(event.code) && !isControl(event.target) && inReach?.gameId) {
       event.preventDefault();
       play(inReach);
@@ -378,7 +384,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
       {
         depth: playerDepth,
         box: walkerBox(player),
-        draw: () => drawWalker(ctx, player, PLAYER_LOOK, true, t),
+        draw: () => drawWalker(ctx, player, PLAYER_LOOK, true, t, jumpPose(jump)),
       },
     ];
     for (const item of scenery) {
@@ -409,6 +415,19 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
         (p.x - cam.x) * zoom,
         (p.y - 32 - cam.y) * zoom,
         bubbleAlpha(bubble),
+      );
+    }
+
+    // The player's yelp when they jump.
+    const yelp = yelpAlpha(jump);
+    if (jump.yelp && yelp > 0) {
+      const p = toScreen(player.x, player.y);
+      thoughtBubble(
+        ctx,
+        jump.yelp,
+        (p.x - cam.x) * zoom,
+        (p.y - 32 - jumpPose(jump).lift - cam.y) * zoom,
+        yelp,
       );
     }
 
@@ -453,6 +472,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     else if (player.path.length > 0) followPath(player, dt);
     else player.walking = false;
 
+    updateJump(jump, dt);
     for (const visitor of visitors) updateVisitor(map, visitor, dt, Math.random, strolls);
 
     const reach = boothInReach(map, player);
