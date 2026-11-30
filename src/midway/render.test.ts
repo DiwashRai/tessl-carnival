@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createIceCeiling, ICE_SPAN } from './render';
+import { createIceCeiling, ICE_SPAN, windowProp } from './render';
 import { seededRandom } from './world';
 
 describe('createIceCeiling', () => {
@@ -28,5 +28,18 @@ describe('createIceCeiling', () => {
         expect(y).toBeLessThan(shallowest);
       }
     }
+  });
+});
+
+describe('windowProp', () => {
+  it('hints at the game in its booth window', () => {
+    expect(windowProp('water-cannon')).toBe('snowball');
+    expect(windowProp('powder-keg')).toBe('barrel');
+  });
+
+  it('shows a plain lantern for any other game or a coming-soon booth', () => {
+    expect(windowProp('some-new-game')).toBe('lantern');
+    expect(windowProp('constructor')).toBe('lantern');
+    expect(windowProp(undefined)).toBe('lantern');
   });
 });
