@@ -499,6 +499,36 @@ function dome(
       k % 2 === 0 ? (shade ? colors.aShade : colors.a) : shade ? colors.bShade : colors.b;
     ctx.fill();
   }
+
+  // A cap of snow over the top, drooping down the stripes in rounded drifts.
+  // `u` runs down the roof's curve, from the apex (0) to the rim (1).
+  const onRoof = (angle: number, u: number, lift: Pt = [0, 0]): Pt => {
+    const ctrl = rimPoint(c, r * 0.92, angle, z + h * 0.6);
+    const rim = rimPoint(c, r, angle, z);
+    const v = 1 - u;
+    return [
+      v * v * apex[0] + 2 * v * u * ctrl[0] + u * u * rim[0] + lift[0],
+      v * v * apex[1] + 2 * v * u * ctrl[1] + u * u * rim[1] + lift[1],
+    ];
+  };
+  const drifts = 10;
+  const cap = (scale: number, lift: Pt, color: string) => {
+    const edge = (i: number, u: number) =>
+      onRoof((i / (drifts * 2)) * Math.PI * 2, u * scale, lift);
+    const start = edge(0, 0.55);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(start[0], start[1]);
+    for (let k = 0; k < drifts; k++) {
+      const dip = edge(k * 2 + 1, 0.55 + 0.25 * hash(k, count));
+      const next = edge(k * 2 + 2, 0.55);
+      ctx.quadraticCurveTo(dip[0], dip[1], next[0], next[1]);
+    }
+    ctx.closePath();
+    ctx.fill();
+  };
+  cap(1, [0, 0], palette.snowShade);
+  cap(0.8, [-1.5, -1], palette.snow);
 }
 
 /** Scallops round the front of a circle. */
@@ -694,9 +724,133 @@ function carousel(ctx: Ctx, prop: Prop, t: number) {
 
 // ── Square things ─────────────────────────────────────────────────────────
 
-/** A tent with a ridged roof running along the x axis. */
-function peakedTent(ctx: Ctx, prop: Prop, t: number) {
-  const colors = prop.variant % 2 === 0 ? BLUE : RED;
+/**
+ * A wall of horizontal planks from one ground point to another, `h` pixels
+ * tall, with a gable rising `gable` pixels above its middle.
+ */
+function plankWall(
+  ctx: Ctx,
+  a: Point,
+  b: Point,
+  h: number,
+  color: string,
+  seam: string,
+  gable = 0,
+) {
+  const outline: Pt[] = [at(a.x, a.y, 0), at(b.x, b.y, 0), at(b.x, b.y, h)];
+  if (gable > 0) outline.push(at((a.x + b.x) / 2, (a.y + b.y) / 2, h + gable));
+  outline.push(at(a.x, a.y, h));
+  poly(ctx, outline, color);
+  ctx.strokeStyle = seam;
+  ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  for (let z = 4; z < h + gable; z += 4) {
+    const s = z <= h ? 0 : (z - h) / gable / 2;
+    const p = at(lerp(a.x, b.x, s), lerp(a.y, b.y, s), z);
+    const q = at(lerp(a.x, b.x, 1 - s), lerp(a.y, b.y, 1 - s), z);
+    ctx.moveTo(p[0], p[1]);
+    ctx.lineTo(q[0], q[1]);
+  }
+  ctx.stroke();
+}
+
+/** A window lit warm from inside, with a wooden frame and glazing bars. */
+function litWindow(ctx: Ctx, a: Point, b: Point, z0: number, z1: number) {
+  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  const pane = [at(a.x, a.y, z0), at(b.x, b.y, z0), at(b.x, b.y, z1), at(a.x, a.y, z1)];
+  poly(ctx, pane, palette.lamplight);
+  stroke(ctx, [...pane, pane[0]], palette.woodDark, 1.4);
+  stroke(ctx, [at(m.x, m.y, z0), at(m.x, m.y, z1)], palette.woodDark, 1);
+  const zm = (z0 + z1) / 2;
+  stroke(ctx, [at(a.x, a.y, zm), at(b.x, b.y, zm)], palette.woodDark, 1);
+}
+
+/** Snow hanging over an eave from `a` to `b`, in drips of uneven length. */
+function snowDrips(ctx: Ctx, a: Point, b: Point, z: number, count: number, seed: number) {
+  const start = at(a.x, a.y, z + 2);
+  ctx.fillStyle = palette.snow;
+  ctx.beginPath();
+  ctx.moveTo(start[0], start[1]);
+  for (let i = 0; i < count; i++) {
+    const p0 = at(lerp(a.x, b.x, i / count), lerp(a.y, b.y, i / count), z);
+    const p1 = at(lerp(a.x, b.x, (i + 1) / count), lerp(a.y, b.y, (i + 1) / count), z);
+    const drop = 1.5 + 4 * hash(i, seed);
+    ctx.lineTo(p0[0], p0[1]);
+    ctx.quadraticCurveTo((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + drop * 2, p1[0], p1[1]);
+  }
+  const end = at(b.x, b.y, z + 2);
+  ctx.lineTo(end[0], end[1]);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/**
+ * A pitched roof under a blanket of snow, its ridge along the x axis above
+ * the middle of y0..y1. The eaves sit `z` pixels up and `eave` tiles out, and
+ * the ridge `h` pixels above them. It draws the back slope, then `walls`, then
+ * the front slope over them.
+ */
+function snowyRoof(
+  ctx: Ctx,
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  z: number,
+  h: number,
+  eave: number,
+  walls: () => void,
+) {
+  const ym = (y0 + y1) / 2;
+  const xa = x0 - 0.1;
+  const xb = x1 + 0.1;
+  const front = y1 + eave;
+  const back = y0 - eave;
+  poly(
+    ctx,
+    [at(xa, back, z), at(xb, back, z), at(xb, ym, z + h), at(xa, ym, z + h)],
+    palette.snowShade,
+  );
+  walls();
+  // The bargeboards over the gable end, with snow piled along them.
+  poly(
+    ctx,
+    [
+      at(xb, back, z - 2.5),
+      at(xb, ym, z + h - 2.5),
+      at(xb, front, z - 2.5),
+      at(xb, front, z),
+      at(xb, ym, z + h),
+      at(xb, back, z),
+    ],
+    palette.woodDark,
+  );
+  poly(
+    ctx,
+    [
+      at(xb, back, z),
+      at(xb, ym, z + h),
+      at(xb, front, z),
+      at(xb, front, z + 2),
+      at(xb, ym, z + h + 2),
+    ],
+    palette.snowShade,
+  );
+  // The front slope: the fascia board, then the snow on top.
+  poly(
+    ctx,
+    [at(xa, front, z - 2.5), at(xb, front, z - 2.5), at(xb, front, z), at(xa, front, z)],
+    palette.woodDark,
+  );
+  poly(
+    ctx,
+    [at(xa, front, z + 2), at(xb, front, z + 2), at(xb, ym, z + h + 2), at(xa, ym, z + h + 2)],
+    palette.snow,
+  );
+}
+
+/** A wooden market chalet with a snowy pitched roof, its ridge along the x axis. */
+function chalet(ctx: Ctx, prop: Prop, t: number) {
   const x0 = prop.x + 0.2;
   const x1 = prop.x + prop.w - 0.2;
   const y0 = prop.y + 0.25;
@@ -707,80 +861,39 @@ function peakedTent(ctx: Ctx, prop: Prop, t: number) {
   const eave = 0.18;
 
   poly(ctx, rectPoints({ x: x0 + 0.3, y: y0 + 0.3, w: x1 - x0, h: y1 - y0 }), palette.shadow);
-  // The back of the roof, mostly hidden behind the front.
-  poly(
+  snowyRoof(ctx, x0, x1, y0, y1, wall - 3, roof + 3, eave, () => {
+    // The gable end, planked up to the roof line, with the door in it.
+    plankWall(ctx, { x: x1, y: y1 }, { x: x1, y: y0 }, wall, palette.wood, palette.woodDark, roof);
+    plankWall(ctx, { x: x0, y: y1 }, { x: x1, y: y1 }, wall, palette.woodLight, palette.wood);
+    stroke(ctx, [at(x1, y1, 0), at(x1, y1, wall)], palette.woodDark, 2);
+    const door = [
+      at(x1, ym + 0.3, 0),
+      at(x1, ym - 0.3, 0),
+      at(x1, ym - 0.3, wall * 0.8),
+      at(x1, ym + 0.3, wall * 0.8),
+    ];
+    poly(ctx, door, prop.variant % 2 === 0 ? palette.blueShade : palette.redShade);
+    stroke(ctx, [...door, door[0]], palette.woodDark, 1.6);
+    const handle = at(x1, ym - 0.18, wall * 0.4);
+    oval(ctx, handle[0], handle[1], 1.2, 1.2, palette.gold);
+    litWindow(ctx, { x: x1, y: ym + 0.22 }, { x: x1, y: ym - 0.22 }, wall + 4, wall + 12);
+    // Warm windows along the front.
+    for (const s of [0.18, 0.62]) {
+      const xa = lerp(x0, x1, s);
+      litWindow(ctx, { x: xa, y: y1 }, { x: xa + (x1 - x0) * 0.2, y: y1 }, 4, 13);
+    }
+  });
+  snowDrips(
     ctx,
-    [
-      at(x0 - 0.1, y0 - eave, wall - 3),
-      at(x1 + 0.1, y0 - eave, wall - 3),
-      at(x1 + 0.1, ym, wall + roof),
-      at(x0 - 0.1, ym, wall + roof),
-    ],
-    colors.aShade,
+    { x: x0 - 0.1, y: y1 + eave },
+    { x: x1 + 0.1, y: y1 + eave },
+    wall - 3,
+    14,
+    prop.x,
   );
-
-  // The gable end, striped up to the roof line.
-  const strips = 10;
-  const half = (y1 - y0) / 2;
-  const height = (y: number) => wall + roof * (1 - Math.abs(y - ym) / half);
-  for (let i = 0; i < strips; i++) {
-    const ya = lerp(y1, y0, i / strips);
-    const yb = lerp(y1, y0, (i + 1) / strips);
-    const points: Pt[] = [at(x1, ya, 0), at(x1, yb, 0), at(x1, yb, height(yb))];
-    if ((ya - ym) * (yb - ym) < 0) points.push(at(x1, ym, height(ym)));
-    points.push(at(x1, ya, height(ya)));
-    poly(ctx, points, i % 2 === 0 ? colors.aShade : colors.bShade);
-  }
-  stripedWall(ctx, { x: x0, y: y1 }, { x: x1, y: y1 }, 0, wall, 14, [colors.a, colors.b]);
-  // The entrance, on the gable end.
-  const door = [
-    at(x1, ym + 0.35, 0),
-    at(x1, ym - 0.35, 0),
-    at(x1, ym - 0.2, wall * 0.8),
-    at(x1, ym, wall * 0.95),
-    at(x1, ym + 0.2, wall * 0.8),
-  ];
-  poly(ctx, door, palette.opening);
-  stroke(ctx, [door[0], door[4], door[3]], palette.gold, 1.6);
-  stroke(ctx, [door[1], door[2], door[3]], palette.gold, 1.6);
-
-  // The front of the roof.
-  const roofStrips = 12;
-  for (let i = 0; i < roofStrips; i++) {
-    const xa = lerp(x0 - 0.1, x1 + 0.1, i / roofStrips);
-    const xb = lerp(x0 - 0.1, x1 + 0.1, (i + 1) / roofStrips);
-    poly(
-      ctx,
-      [
-        at(xa, y1 + eave, wall - 3),
-        at(xb, y1 + eave, wall - 3),
-        at(xb, ym, wall + roof),
-        at(xa, ym, wall + roof),
-      ],
-      i % 2 === 0 ? colors.a : colors.b,
-    );
-  }
-  poly(
-    ctx,
-    [
-      at(x1 + 0.1, y1 + eave, wall - 3),
-      at(x1 + 0.1, ym, wall + roof),
-      at(x1 + 0.1, ym, wall + roof - 2),
-      at(x1 + 0.1, y1 + eave, wall - 5),
-    ],
-    colors.aShade,
-  );
-  scallops(ctx, { x: x0 - 0.1, y: y1 + eave }, { x: x1 + 0.1, y: y1 + eave }, wall - 3, 12, 3, [
-    colors.a,
-    colors.b,
-  ]);
   const eaveLine: Pt[] = [];
   for (let i = 0; i <= 16; i++) eaveLine.push(at(lerp(x0, x1, i / 16), y1 + eave, wall - 7));
   flags(ctx, eaveLine, t, 3.5, prop.x);
-  const ridgeFront = at(x1 + 0.1, ym, wall + roof);
-  const ridgeBack = at(x0 - 0.1, ym, wall + roof);
-  flag(ctx, ridgeBack[0], ridgeBack[1], t, palette.gold);
-  flag(ctx, ridgeFront[0], ridgeFront[1], t + 1, palette.red);
 }
 
 function wheel(ctx: Ctx, x: number, y: number, r: number) {
@@ -1414,38 +1527,38 @@ function ferrisWheel(ctx: Ctx, prop: Prop, t: number) {
 
 const BOOTH_SCHEMES = [
   {
-    wall: palette.gold,
-    wallShade: palette.goldShade,
     awning: [palette.blue, palette.cream],
     awningShade: [palette.blueShade, palette.creamShade],
   },
   {
-    wall: palette.cream,
-    wallShade: palette.creamShade,
     awning: [palette.red, palette.cream],
     awningShade: [palette.redShade, palette.creamShade],
   },
   {
-    wall: palette.sky2,
-    wallShade: palette.blue,
     awning: [palette.gold, palette.cream],
     awningShade: [palette.goldShade, palette.creamShade],
   },
   {
-    wall: palette.pink,
-    wallShade: palette.pinkShade,
     awning: [palette.red, palette.gold],
     awningShade: [palette.redShade, palette.goldShade],
   },
 ] as const;
+const OPEN_WOOD = {
+  wall: palette.woodLight,
+  wallShade: palette.wood,
+  seam: palette.woodDark,
+} as const;
 const CLOSED_SCHEME = {
-  wall: palette.closed,
-  wallShade: palette.closedShade,
+  wall: palette.woodWeathered,
+  wallShade: palette.woodDark,
+  seam: palette.opening,
   awning: [palette.closed, palette.metal],
   awningShade: [palette.closedShade, palette.metalShade],
 } as const;
 
 const BOOTH_WALL = 34;
+/** How far a booth's ridge rises above its eaves, keeping it under the sign. */
+const BOOTH_ROOF = 6;
 /** How far above a booth's footprint its sign hangs. */
 export const BOOTH_SIGN_HEIGHT = BOOTH_WALL + 22;
 
@@ -1461,7 +1574,9 @@ function target(ctx: Ctx, r: number) {
 
 function booth(ctx: Ctx, slot: BoothSlot, name: string, t: number, glow: boolean) {
   const open = slot.gameId !== undefined;
-  const scheme = open ? BOOTH_SCHEMES[slot.index % BOOTH_SCHEMES.length] : CLOSED_SCHEME;
+  const scheme = open
+    ? { ...OPEN_WOOD, ...BOOTH_SCHEMES[slot.index % BOOTH_SCHEMES.length] }
+    : CLOSED_SCHEME;
   const x0 = slot.x + 0.15;
   const y0 = slot.y + 0.15;
   const s = 1.7;
@@ -1470,66 +1585,74 @@ function booth(ctx: Ctx, slot: BoothSlot, name: string, t: number, glow: boolean
   const wall = BOOTH_WALL;
 
   poly(ctx, rectPoints({ x: x0 + 0.35, y: y0 + 0.35, w: s, h: s }), palette.shadow);
-  box(ctx, x0, y0, s, s, 0, wall, scheme.wall, scheme.wall, scheme.wallShade);
 
   // A window and counter on both faces we can see.
   const windows = [
     { a: { x: x0 + 0.15, y: y1 }, b: { x: x1 - 0.15, y: y1 }, out: { x: 0, y: 1 } },
     { a: { x: x1, y: y1 - 0.15 }, b: { x: x1, y: y0 + 0.15 }, out: { x: 1, y: 0 } },
   ];
-  windows.forEach(({ a, b, out }, side) => {
-    poly(
-      ctx,
-      [at(a.x, a.y, 9), at(b.x, b.y, 9), at(b.x, b.y, wall - 7), at(a.x, a.y, wall - 7)],
-      palette.opening,
-    );
-    if (open) {
-      for (let i = 0; i < 4; i++) {
-        const p = at(lerp(a.x, b.x, (i + 0.5) / 4), lerp(a.y, b.y, (i + 0.5) / 4), 13);
-        const hop = Math.sin(t * 2 + i + slot.index + side) > 0.9 ? 1.5 : 0;
-        const color = palette.balloons[(i + side + slot.index) % palette.balloons.length];
-        oval(ctx, p[0], p[1] - hop, 2.6, 2.6, color);
-        oval(ctx, p[0] - 1.6, p[1] - 2.4 - hop, 1, 1, color);
-        oval(ctx, p[0] + 1.6, p[1] - 2.4 - hop, 1, 1, color);
+  const counters = () =>
+    windows.forEach(({ a, b, out }, side) => {
+      poly(
+        ctx,
+        [at(a.x, a.y, 9), at(b.x, b.y, 9), at(b.x, b.y, wall - 7), at(a.x, a.y, wall - 7)],
+        palette.opening,
+      );
+      if (open) {
+        for (let i = 0; i < 4; i++) {
+          const p = at(lerp(a.x, b.x, (i + 0.5) / 4), lerp(a.y, b.y, (i + 0.5) / 4), 13);
+          const hop = Math.sin(t * 2 + i + slot.index + side) > 0.9 ? 1.5 : 0;
+          const color = palette.balloons[(i + side + slot.index) % palette.balloons.length];
+          oval(ctx, p[0], p[1] - hop, 2.6, 2.6, color);
+          oval(ctx, p[0] - 1.6, p[1] - 2.4 - hop, 1, 1, color);
+          oval(ctx, p[0] + 1.6, p[1] - 2.4 - hop, 1, 1, color);
+        }
+      } else {
+        // Shutters down.
+        for (let i = 0; i < 4; i++) {
+          const z = 9 + i * 3;
+          poly(
+            ctx,
+            [at(a.x, a.y, z), at(b.x, b.y, z), at(b.x, b.y, z + 2.2), at(a.x, a.y, z + 2.2)],
+            palette.metalShade,
+          );
+        }
       }
-    } else {
-      // Shutters down.
-      for (let i = 0; i < 4; i++) {
-        const z = 9 + i * 3;
-        poly(
-          ctx,
-          [at(a.x, a.y, z), at(b.x, b.y, z), at(b.x, b.y, z + 2.2), at(a.x, a.y, z + 2.2)],
-          palette.metalShade,
-        );
-      }
-    }
-    const lip = 0.14;
-    const aOut = { x: a.x + out.x * lip, y: a.y + out.y * lip };
-    const bOut = { x: b.x + out.x * lip, y: b.y + out.y * lip };
-    poly(
-      ctx,
-      [at(a.x, a.y, 9), at(b.x, b.y, 9), at(bOut.x, bOut.y, 9), at(aOut.x, aOut.y, 9)],
-      palette.woodLight,
-    );
-    poly(
-      ctx,
-      [at(aOut.x, aOut.y, 9), at(bOut.x, bOut.y, 9), at(bOut.x, bOut.y, 7), at(aOut.x, aOut.y, 7)],
-      palette.woodDark,
-    );
-  });
+      const lip = 0.14;
+      const aOut = { x: a.x + out.x * lip, y: a.y + out.y * lip };
+      const bOut = { x: b.x + out.x * lip, y: b.y + out.y * lip };
+      poly(
+        ctx,
+        [at(a.x, a.y, 9), at(b.x, b.y, 9), at(bOut.x, bOut.y, 9), at(aOut.x, aOut.y, 9)],
+        palette.woodLight,
+      );
+      poly(
+        ctx,
+        [
+          at(aOut.x, aOut.y, 9),
+          at(bOut.x, bOut.y, 9),
+          at(bOut.x, bOut.y, 7),
+          at(aOut.x, aOut.y, 7),
+        ],
+        palette.woodDark,
+      );
+    });
 
-  box(
-    ctx,
-    x0 - 0.06,
-    y0 - 0.06,
-    s + 0.12,
-    s + 0.12,
-    wall,
-    3,
-    scheme.wall,
-    scheme.wallShade,
-    scheme.wallShade,
-  );
+  // Wood walls under a snowy pitched roof, with the windows cut into them.
+  snowyRoof(ctx, x0 + 0.04, x1 - 0.04, y0, y1, wall, BOOTH_ROOF, 0.06, () => {
+    plankWall(ctx, { x: x0, y: y1 }, { x: x1, y: y1 }, wall, scheme.wall, scheme.seam);
+    plankWall(
+      ctx,
+      { x: x1, y: y1 },
+      { x: x1, y: y0 },
+      wall,
+      scheme.wallShade,
+      scheme.seam,
+      BOOTH_ROOF,
+    );
+    stroke(ctx, [at(x1, y1, 0), at(x1, y1, wall)], palette.woodDark, 2);
+    counters();
+  });
 
   // Striped awnings over each window.
   const reach = open ? 0.42 : 0.12;
@@ -1579,6 +1702,15 @@ function booth(ctx: Ctx, slot: BoothSlot, name: string, t: number, glow: boolean
     strips,
     2.5,
     scheme.awning,
+  );
+
+  snowDrips(
+    ctx,
+    { x: x0 - 0.06, y: y1 + 0.06 },
+    { x: x1 + 0.06, y: y1 + 0.06 },
+    wall,
+    8,
+    slot.index,
   );
 
   // The sign on the roof, with the game's name on it.
@@ -1632,7 +1764,7 @@ export function boothBounds(slot: BoothSlot): Box {
 const PROP_HEIGHTS: Record<Prop['kind'], number> = {
   'big-top': 100,
   'round-tent': 80,
-  'peaked-tent': 56,
+  chalet: 56,
   'ferris-wheel': 150,
   carousel: 86,
   wagon: 38,
@@ -1853,8 +1985,8 @@ export function drawProp(ctx: Ctx, prop: Prop, t: number) {
         prop.variant % 2 ? palette.blue : palette.gold,
       );
     }
-    case 'peaked-tent':
-      return peakedTent(ctx, prop, t);
+    case 'chalet':
+      return chalet(ctx, prop, t);
     case 'ferris-wheel':
       return ferrisWheel(ctx, prop, t);
     case 'carousel':
