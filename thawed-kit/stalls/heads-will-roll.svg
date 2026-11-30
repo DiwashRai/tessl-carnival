@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 150" width="280" height="150" role="img" aria-label="Chalet with a skull bowling ball and pins in the window">
+<ellipse cx="140" cy="142" rx="130" ry="8" fill="#E6F4FA" opacity="0.18"></ellipse>
+<rect x="40" y="60" width="200" height="80" fill="#4A3428"></rect>
+<polygon points="20,64 140,10 260,64" fill="#2B1D17"></polygon><polygon points="20,64 140,10 260,64 242,64 140,28 38,64" fill="#E6F4FA"></polygon>
+<rect x="70" y="76" width="140" height="46" fill="#F2B45A"></rect><rect x="60" y="122" width="160" height="8" fill="#2B1D17"></rect>
+<circle cx="112" cy="104" r="14" fill="#E6F4FA"></circle><circle cx="107" cy="102" r="3" fill="#2B1D17"></circle><circle cx="117" cy="102" r="3" fill="#2B1D17"></circle>
+<rect x="150" y="92" width="8" height="28" rx="4" fill="#2B1D17"></rect><rect x="166" y="92" width="8" height="28" rx="4" fill="#2B1D17"></rect><rect x="182" y="92" width="8" height="28" rx="4" fill="#2B1D17"></rect>
+</svg>

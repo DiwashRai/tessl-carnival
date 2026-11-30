@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 124" width="96" height="124" role="img" aria-label="Small stern frost-pale woman in a wide dark dress with a lace collar, white veil and a little crown">
+<path d="M33 30q-14 34-8 70" fill="none" stroke="#E6F4FA" stroke-width="6" opacity="0.8"></path><path d="M63 30q14 34 8 70" fill="none" stroke="#E6F4FA" stroke-width="6" opacity="0.8"></path>
+<path d="M32 62q16-8 32 0l14 58H18z" fill="#4B4468"></path>
+<path d="M36 60q12 10 24 0l-2 8q-10 6-20 0z" fill="#E6F4FA"></path>
+<circle cx="30" cy="92" r="5" fill="#B9D6CC"></circle><circle cx="66" cy="92" r="5" fill="#B9D6CC"></circle>
+<circle cx="48" cy="40" r="17" fill="#B9D6CC"></circle>
+<path d="M30 38a18 18 0 0 1 36 0q-8-10-18-5-10-5-18 5z" fill="#6B5A4A"></path>
+<polygon points="40,24 40,11 44,18 48,8 52,18 56,11 56,24" fill="#F2B45A"></polygon>
+<circle cx="41" cy="41" r="3.5" fill="#E6F4FA" stroke="#071521" stroke-width="1.5"></circle><circle cx="55" cy="41" r="3.5" fill="#E6F4FA" stroke="#071521" stroke-width="1.5"></circle>
+<path d="M42 52q6-5 12 0" fill="none" stroke="#071521" stroke-width="2.5"></path>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 124" width="96" height="124" role="img" aria-label="Frost-pale man in a long curled grey wig and russet coat with an apple sitting on his head">
+<rect x="39" y="98" width="8" height="22" fill="#5C6B80"></rect><rect x="50" y="98" width="8" height="22" fill="#5C6B80"></rect>
+<circle cx="29" cy="34" r="9" fill="#D7DEE4"></circle><circle cx="26" cy="48" r="9" fill="#D7DEE4"></circle><circle cx="27" cy="62" r="9" fill="#D7DEE4"></circle>
+<circle cx="67" cy="34" r="9" fill="#D7DEE4"></circle><circle cx="70" cy="48" r="9" fill="#D7DEE4"></circle><circle cx="69" cy="62" r="9" fill="#D7DEE4"></circle>
+<path d="M30 62q18-10 36 0l4 40H26z" fill="#8C4A3A"></path>
+<rect x="22" y="64" width="8" height="30" rx="4" fill="#8C4A3A"></rect><rect x="66" y="64" width="8" height="30" rx="4" fill="#8C4A3A"></rect>
+<circle cx="26" cy="96" r="5" fill="#B9D6CC"></circle><circle cx="70" cy="96" r="5" fill="#B9D6CC"></circle>
+<polygon points="42,60 54,60 50,74 46,74" fill="#E6F4FA"></polygon>
+<circle cx="48" cy="40" r="17" fill="#B9D6CC"></circle>
+<path d="M31 36a17 17 0 0 1 34 0q-17-10-34 0z" fill="#D7DEE4"></path>
+<circle cx="48" cy="14" r="9" fill="#C9553F"></circle><line x1="48" y1="6" x2="51" y2="1" stroke="#F2B45A" stroke-width="2"></line>
+<circle cx="41" cy="41" r="3.5" fill="#E6F4FA" stroke="#071521" stroke-width="1.5"></circle><circle cx="55" cy="41" r="3.5" fill="#E6F4FA" stroke="#071521" stroke-width="1.5"></circle>
+<line x1="43" y1="51" x2="53" y2="51" stroke="#071521" stroke-width="2"></line>
+</svg>
