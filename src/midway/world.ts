@@ -38,7 +38,7 @@ export interface BoothSlot extends Rect {
 export type PropKind =
   | 'big-top'
   | 'round-tent'
-  | 'peaked-tent'
+  | 'chalet'
   | 'ferris-wheel'
   | 'carousel'
   | 'wagon'
@@ -141,7 +141,7 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
   add('round-tent', 1, 1, 4, 4, 0);
   add('ferris-wheel', 6, 1, 4, 3);
   add('big-top', AVENUE_X - 1, 1, 4, 4);
-  add('peaked-tent', 15, 1, 4, 3, 0);
+  add('chalet', 15, 1, 4, 3, 0);
   add('round-tent', 19, 1, 4, 4, 1);
   add('planter', 5, 5);
   add('planter', 9, 5);
@@ -179,9 +179,9 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
     }
   }
 
-  // Beside the booths: wagons and carts on the left, a tent and carts on the right.
+  // Beside the booths: wagons and carts on the left, a chalet and carts on the right.
   const side = FIRST_ROW_Y;
-  // A billboard for AI DevCon London, rising above the peaked tent on the right.
+  // A billboard for AI DevCon London, rising above the chalet on the right.
   add('billboard', 19, side - 1, 3, 1);
   add('wagon', 2, side, 3, 1, 0);
   add('wagon', 2, side + 2, 3, 1, 1);
@@ -189,7 +189,7 @@ export function layoutMidway(gameIds: readonly string[]): MidwayMap {
   add('bench', 5, side + 3);
   add('balloons', 1, side + 4);
   add('planter', 6, side + 5);
-  add('peaked-tent', 18, side, 4, 3, 1);
+  add('chalet', 18, side, 4, 3, 1);
   add('cart', 17, side + 4, 1, 1, 1);
   add('cart', 21, side + 4, 1, 1, 2);
   add('bench', 19, side + 5);
