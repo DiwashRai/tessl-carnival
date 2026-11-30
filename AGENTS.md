@@ -64,6 +64,8 @@ src/
     render.ts             drawing the scenery, booths and people
     palette.ts            the map's scenery colours, built on the theme
     midway.ts             input, camera and the animation loop
+    thoughts.ts           visitors' thought bubbles and famous visitors (plain functions)
+    thoughts.test.ts
   carnival/               shared base every game uses
     registry.ts           the CarnivalGame shape and the registry
     scores.ts             recordScore, bestScore, topScores

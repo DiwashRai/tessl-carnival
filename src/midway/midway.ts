@@ -18,12 +18,20 @@ import {
   label,
   PLAYER_LOOK,
   propBounds,
+  thoughtBubble,
   visitorLook,
   type Box,
   type Cloud,
   type Floater,
   type GroundLayer,
 } from './render';
+import {
+  bubbleAlpha,
+  castPersonas,
+  createThoughts,
+  FAMOUS_VISITORS,
+  updateThoughts,
+} from './thoughts';
 import {
   boothInReach,
   createVisitors,
@@ -98,7 +106,9 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     })),
   ];
   const strolls = strollTiles(map);
-  const visitors = createVisitors(map, 9, Math.random);
+  const visitors = createVisitors(map, 9 + FAMOUS_VISITORS.length, Math.random);
+  const personas = castPersonas(visitors.length);
+  const thoughts = createThoughts(Math.random);
   const clouds: Cloud[] = Array.from({ length: 9 }, (_, i) => ({
     x: i / 9 + Math.random() * 0.08,
     y: Math.random(),
@@ -241,6 +251,17 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     floaters.splice(0, floaters.length, ...floaters.filter((f) => f.age < 6));
   };
 
+  // Only someone the player can see, bubble and all, gets a new thought.
+  const inView = (index: number) => {
+    const p = toScreen(visitors[index].x, visitors[index].y);
+    return (
+      p.x > camera.x + 40 &&
+      p.x < camera.x + view.w - 40 &&
+      p.y > camera.y + 80 &&
+      p.y < camera.y + view.h
+    );
+  };
+
   const updateCamera = (dt: number) => {
     const focus = toScreen(player.x, player.y);
     const margin = 40;
@@ -349,10 +370,10 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
 
     type Drawable = { depth: number; box: Box; draw: () => void };
     const drawables: Drawable[] = [
-      ...visitors.map((v) => ({
+      ...visitors.map((v, i) => ({
         depth: v.x + v.y,
         box: walkerBox(v),
-        draw: () => drawWalker(ctx, v, visitorLook(v.look)),
+        draw: () => drawWalker(ctx, v, personas[i].look ?? visitorLook(v.look)),
       })),
       {
         depth: playerDepth,
@@ -378,9 +399,21 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     drawBunting(ctx, map, t, visible);
     drawFloaters(ctx, floaters);
 
+    // Visitors' thought bubbles, at full resolution so the words stay sharp.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const bubble of thoughts.bubbles) {
+      const p = toScreen(visitors[bubble.visitor].x, visitors[bubble.visitor].y);
+      thoughtBubble(
+        ctx,
+        bubble.text,
+        (p.x - cam.x) * zoom,
+        (p.y - 32 - cam.y) * zoom,
+        bubbleAlpha(bubble),
+      );
+    }
+
     // The prompt over the booth in reach, at full resolution.
     if (inReach?.gameId) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const c = toScreen(inReach.x + 1, inReach.y + 1);
       label(
         ctx,
@@ -429,6 +462,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     }
 
     updateFloaters(dt);
+    updateThoughts(thoughts, visitors, personas, dt, Math.random, inView);
     updateCamera(dt);
     draw(time / 1000);
     frame = requestAnimationFrame(loop);
