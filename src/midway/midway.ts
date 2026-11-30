@@ -3,18 +3,18 @@ import {
   archBounds,
   BOOTH_SIGN_HEIGHT,
   boothBounds,
-  createStars,
+  createIceCeiling,
   drawArch,
   drawBooth,
   drawBunting,
   drawFloaters,
-  drawFogBank,
   drawFrontHedge,
+  drawIceCeiling,
   drawField,
   drawGroundLayer,
   drawProp,
+  drawSkaterShadow,
   drawSnow,
-  drawStar,
   drawWalker,
   groundBounds,
   HORIZON,
@@ -25,8 +25,8 @@ import {
   visitorLook,
   type Box,
   type Floater,
-  type FogBank,
   type GroundLayer,
+  type Skater,
 } from './render';
 import { createSnow } from './snow';
 import { createJump, jumpPose, startJump, updateJump, yelpAlpha } from './jump';
@@ -117,12 +117,12 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
   const visitors = createVisitors(map, 9 + FAMOUS_VISITORS.length, Math.random);
   const personas = castPersonas(visitors.length);
   const thoughts = createThoughts(Math.random);
-  const stars = createStars(90, seededRandom(1851));
-  const fogBanks: FogBank[] = Array.from({ length: 7 }, (_, i) => ({
-    x: i / 7 + Math.random() * 0.08,
+  const ice = createIceCeiling(seededRandom(1851));
+  const skaters: Skater[] = Array.from({ length: 5 }, (_, i) => ({
+    x: i / 5 + Math.random() * 0.1,
     y: Math.random(),
-    length: 1 + Math.random() * 1.2,
-    speed: 1 + Math.random() * 2,
+    speed: (4 + Math.random() * 6) * (Math.random() < 0.5 ? -1 : 1),
+    size: 0.9 + Math.random() * 0.4,
   }));
   const floaters: Floater[] = [];
   const snow = createSnow(Math.random);
@@ -295,31 +295,22 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
   };
 
   const draw = (t: number) => {
-    // The night sky, its stars, and fog banks drifting slowly along the horizon.
+    // Under the ice: the water, the ice ceiling and skaters' shadows gliding across it.
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const horizon = (HORIZON - camera.y) * zoom;
-    const sky = ctx.createLinearGradient(0, horizon - 260 * zoom, 0, horizon);
+    const sky = ctx.createLinearGradient(0, 0, 0, Math.max(1, horizon));
     sky.addColorStop(0, palette.skyHigh);
     sky.addColorStop(1, palette.sky);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, canvas.clientWidth, Math.max(0, horizon + 2));
 
     ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, 0);
-    const skyline = HORIZON - camera.y;
-    const starSpan = view.w + 40;
-    for (const star of stars) {
-      const x = ((((star.x * starSpan - camera.x * 0.05) % starSpan) + starSpan) % starSpan) - 20;
-      const y = skyline - 20 - star.y * Math.max(0, skyline - 20);
-      if (y < skyline - 12) drawStar(ctx, x, y, star.size);
-    }
-
+    drawIceCeiling(ctx, ice, -camera.x * 0.1, view.w, 0);
     const span = view.w + 300;
-    for (const fog of fogBanks) {
-      const x =
-        ((((fog.x * span - camera.x * 0.3 + (calm ? 0 : t * fog.speed)) % span) + span) % span) -
-        150;
-      const y = skyline - 6 - fog.y * 28;
-      drawFogBank(ctx, x, y, fog.length);
+    for (const skater of skaters) {
+      const drift = calm ? 0 : t * skater.speed;
+      const x = ((((skater.x * span - camera.x * 0.1 + drift) % span) + span) % span) - 150;
+      drawSkaterShadow(ctx, x, 13 + skater.y * 14, skater.size, skater.speed < 0 ? -1 : 1);
     }
 
     // Snap the camera to whole device pixels so the pre-drawn ground stays crisp.

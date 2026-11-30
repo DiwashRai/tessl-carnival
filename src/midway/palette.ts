@@ -8,11 +8,13 @@ const { colors } = theme;
  * uses live here.
  */
 export const palette = {
-  sky: '#16244a',
-  skyHigh: '#04050b',
-  star: '#eef2ff',
-  fog: 'rgba(176, 188, 208, 0.22)',
-  fogShade: 'rgba(150, 164, 188, 0.18)',
+  // Under the ice: lit water just below it, darkening towards the horizon.
+  skyHigh: '#16384f',
+  sky: '#0a1e30',
+  iceCeiling: colors.frostGlow,
+  iceCeilingTop: colors.text,
+  iceCrack: '#7dbbd6',
+  skaterShadow: '#0c2233',
   haze: '#8794a8',
 
   snow: '#e8eef5',
