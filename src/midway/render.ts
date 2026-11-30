@@ -1,6 +1,7 @@
 import { canvasFont, theme } from '../carnival';
 import bannerUrl from './aidevcon-banner.png';
 import { palette } from './palette';
+import type { Pose } from './jump';
 import {
   CART_KINDS,
   toScreen,
@@ -791,17 +792,36 @@ function person(
   x: number,
   y: number,
   look: Look,
-  options: { swing?: number; back?: boolean; dir?: number; player?: boolean; t?: number } = {},
+  options: {
+    swing?: number;
+    back?: boolean;
+    dir?: number;
+    player?: boolean;
+    t?: number;
+    pose?: Pose;
+  } = {},
 ) {
   const swing = options.swing ?? 0;
   const dir = options.dir ?? 1;
-  oval(ctx, x, y, 5, 2, palette.shadow);
+  const pose = options.pose;
+  // The shadow shrinks as the person leaves the ground.
+  const shadow = pose ? 1 - Math.min(0.5, pose.lift / 40) : 1;
+  oval(ctx, x, y, 5 * shadow, 2 * shadow, palette.shadow);
   if (options.player) {
     ctx.strokeStyle = palette.gold;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.ellipse(x, y, 8, 3.5, 0, 0, Math.PI * 2);
     ctx.stroke();
+  }
+  if (pose) {
+    // Lift, stretch from the feet, and spin round the middle of the body.
+    ctx.save();
+    ctx.translate(x, y - pose.lift);
+    ctx.scale(1 / Math.sqrt(pose.stretch), pose.stretch);
+    ctx.translate(0, -12);
+    ctx.rotate(pose.spin * dir);
+    ctx.translate(-x, 12 - y);
   }
   stroke(
     ctx,
@@ -882,6 +902,7 @@ function person(
       palette.gold,
     );
   }
+  if (pose) ctx.restore();
 }
 
 function cart(ctx: Ctx, prop: Prop, t: number) {
@@ -1615,7 +1636,14 @@ export const PLAYER_LOOK: Look = {
   cap: palette.gold,
 };
 
-export function drawWalker(ctx: Ctx, walker: Walker, look: Look, player = false, t = 0) {
+export function drawWalker(
+  ctx: Ctx,
+  walker: Walker,
+  look: Look,
+  player = false,
+  t = 0,
+  pose?: Pose,
+) {
   const p = toScreen(walker.x, walker.y);
   const swing = walker.walking ? Math.sin(walker.stride * Math.PI * 2.2) : 0;
   person(ctx, p.x, p.y, look, {
@@ -1624,6 +1652,7 @@ export function drawWalker(ctx: Ctx, walker: Walker, look: Look, player = false,
     dir: walker.flipped ? -1 : 1,
     player,
     t,
+    pose,
   });
 }
 
