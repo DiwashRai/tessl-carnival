@@ -5,7 +5,7 @@
  */
 
 import type { ThawedCharacter } from './thawed';
-import { createWalker, followPath, type Point, type Walker } from './world';
+import { createWalker, followPath, type MidwayMap, type Point, type Walker } from './world';
 
 /** How close, in tiles, the player must be for a character to speak. */
 export const SPEAK_RANGE = 3;
@@ -44,8 +44,13 @@ export function loopTiles(corners: readonly Point[]): Point[] {
   return tiles;
 }
 
-export function createCharacter(who: ThawedCharacter): Character {
-  const route = loopTiles(who.path).map((t) => ({ x: t.x + 0.5, y: t.y + 0.5 }));
+/** The corners of a character's loop on this midway. */
+export function cornersOn(who: ThawedCharacter, map: MidwayMap): readonly Point[] {
+  return typeof who.path === 'function' ? who.path(map) : who.path;
+}
+
+export function createCharacter(who: ThawedCharacter, map: MidwayMap): Character {
+  const route = loopTiles(cornersOn(who, map)).map((t) => ({ x: t.x + 0.5, y: t.y + 0.5 }));
   return { ...createWalker(route[0]), who, route, voice: 0 };
 }
 

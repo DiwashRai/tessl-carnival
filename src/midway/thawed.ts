@@ -7,7 +7,7 @@
  */
 
 import { theme } from '../carnival';
-import type { Point } from './world';
+import type { MidwayMap, Point } from './world';
 
 /**
  * The signature features a character can wear, so they read at sprite size.
@@ -23,7 +23,19 @@ export type Feature =
   | 'frown'
   | 'gown'
   | 'carried-head'
-  | 'french-hood';
+  | 'french-hood'
+  | 'curled-wig'
+  | 'apple'
+  | 'cap'
+  | 'apron'
+  | 'lamp'
+  | 'tall-hat'
+  | 'pointed-beard'
+  | 'cloak'
+  | 'sparkler'
+  | 'stovepipe-hat'
+  | 'sideburns'
+  | 'frock-coat';
 
 export interface ThawedLook {
   hair: string;
@@ -43,9 +55,10 @@ export interface ThawedCharacter {
    * tile by tile from each corner to the next and back round to the first.
    * Every tile on the way must be walkable on any midway, however many games
    * it has: the cross path at y 6 to 7 and the avenue at x 11 to 12, down to
-   * y 14, always are.
+   * y 14, always are. A loop that depends on the map, such as one by the gate
+   * or beside a particular booth, is a function of the map instead.
    */
-  path: readonly Point[];
+  path: readonly Point[] | ((map: MidwayMap) => readonly Point[]);
 }
 
 const { colors } = theme;
@@ -98,5 +111,91 @@ export const THAWED: readonly ThawedCharacter[] = [
       { x: 11, y: 9 },
       { x: 11, y: 14 },
     ],
+  },
+  {
+    name: 'Isaac Newton',
+    line: 'Every time. Every single time.',
+    look: {
+      hair: colors.text,
+      coat: '#8c4a3a',
+      legs: '#5c6b80',
+      features: ['curled-wig', 'apple'],
+    },
+    // Along the front of the wagons, then up and down beside the first booths.
+    path: [
+      { x: 1, y: 8 },
+      { x: 7, y: 8 },
+      { x: 7, y: 14 },
+      { x: 7, y: 8 },
+    ],
+  },
+  {
+    name: 'Florence Nightingale',
+    line: "Unlucky. Sit down, you'll be right as rain.",
+    look: {
+      hair: '#6b5a4a',
+      coat: '#4a5a78',
+      legs: '#4a5a78',
+      features: ['gown', 'apron', 'cap', 'lamp'],
+    },
+    // Her rounds behind the booths on the right, before the chalet.
+    path: [
+      { x: 17, y: 8 },
+      { x: 17, y: 12 },
+      { x: 16, y: 12 },
+      { x: 16, y: 8 },
+    ],
+  },
+  {
+    name: 'Guy Fawkes',
+    line: 'Nothing to see here. Mind the barrels.',
+    look: {
+      hair: colors.chaletWood,
+      coat: '#7a5638',
+      legs: '#5c6b80',
+      features: ['cloak', 'pointed-beard', 'tall-hat', 'sparkler'],
+    },
+    // On the avenue in front of The Powder Keg, or at the head of the avenue
+    // when there's no such booth.
+    path: (map) => {
+      const keg = map.booths.find((booth) => booth.gameId === 'powder-keg');
+      if (!keg) {
+        return [
+          { x: 10, y: 6 },
+          { x: 13, y: 6 },
+          { x: 13, y: 7 },
+          { x: 10, y: 7 },
+        ];
+      }
+      const x = map.avenueX;
+      return [
+        { x: x + 1, y: keg.y + keg.h },
+        { x: x + 1, y: keg.y - 1 },
+        { x, y: keg.y - 1 },
+        { x, y: keg.y + keg.h },
+      ];
+    },
+  },
+  {
+    name: 'I. K. Brunel',
+    line: 'Mind the gap. I built the gap.',
+    look: {
+      hair: colors.chaletWood,
+      coat: colors.darkWood,
+      legs: colors.darkWood,
+      features: ['frock-coat', 'sideburns', 'stovepipe-hat'],
+    },
+    // Greeting arrivals just inside the arch, between the ticket booth and
+    // where the player starts.
+    path: (map) => {
+      const x = map.avenueX;
+      const y = map.height - 3;
+      return [
+        { x: x - 1, y },
+        { x: x + 2, y },
+        { x: x + 2, y: y + 1 },
+        { x: x - 1, y: y + 1 },
+      ];
+    },
   },
 ];
