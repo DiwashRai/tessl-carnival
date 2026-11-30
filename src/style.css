@@ -19,11 +19,8 @@ a {
 .awning {
   padding: 20px 16px 28px;
   text-align: center;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--color-stripeA) 0 48px,
-    var(--color-stripeB) 48px 96px
-  );
+  /* A sheet of ice: panel blue thinning to lakebed ice, hung with icicles. */
+  background: linear-gradient(180deg, var(--color-surface) 0 55%, var(--color-lakebed) 100%);
   clip-path: polygon(
     0 0,
     100% 0,
@@ -54,6 +51,7 @@ a {
 .brand {
   display: inline-block;
   padding: 6px 18px;
+  border: 2px solid var(--color-frostGlow);
   border-radius: var(--radius);
   background: var(--color-background);
   color: var(--color-accent);
@@ -102,9 +100,9 @@ body[data-view='midway'] main {
 .booth-card {
   position: absolute;
   margin: 0;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-frostGlow);
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--color-background) 88%, transparent);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
 }
 
 .midway-help {
@@ -148,7 +146,7 @@ body[data-view='midway'] main {
 kbd {
   padding: 1px 6px;
   border-radius: 4px;
-  background: var(--color-surface);
+  background: var(--color-lakebed);
   color: var(--color-text);
   font-family: inherit;
   font-weight: bold;
@@ -163,7 +161,7 @@ kbd {
 
 .midway-guide h2 {
   margin: 0 0 6px;
-  color: var(--color-muted);
+  color: var(--color-accent);
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -201,7 +199,7 @@ kbd {
   width: min(360px, calc(100% - 32px));
   padding: 16px 20px;
   transform: translateX(-50%);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-frostGlow) 25%, transparent);
 }
 
 .booth-card[hidden] {
@@ -215,6 +213,7 @@ kbd {
 
 .booth-card h2 {
   margin: 0 0 6px;
+  color: var(--color-accent);
 }
 
 .booth-card .description {
