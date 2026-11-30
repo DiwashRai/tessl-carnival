@@ -29,6 +29,9 @@ import {
   type Skater,
 } from './render';
 import { createSnow } from './snow';
+import { createCharacter, updateCharacter } from './characters';
+import { drawCharacter, speechBubble } from './characters-render';
+import { THAWED } from './thawed';
 import { createJump, jumpPose, startJump, updateJump, yelpAlpha } from './jump';
 import {
   bubbleAlpha,
@@ -117,6 +120,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
   const visitors = createVisitors(map, 9 + FAMOUS_VISITORS.length, Math.random);
   const personas = castPersonas(visitors.length);
   const thoughts = createThoughts(Math.random);
+  const characters = THAWED.map(createCharacter);
   const ice = createIceCeiling(seededRandom(1851));
   const skaters: Skater[] = Array.from({ length: 5 }, (_, i) => ({
     x: i / 5 + Math.random() * 0.1,
@@ -386,6 +390,11 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
         box: walkerBox(v),
         draw: () => drawWalker(ctx, v, personas[i].look ?? visitorLook(v.look)),
       })),
+      ...characters.map((c) => ({
+        depth: c.x + c.y,
+        box: walkerBox(c),
+        draw: () => drawCharacter(ctx, c),
+      })),
       {
         depth: playerDepth,
         box: walkerBox(player),
@@ -431,6 +440,20 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
         (p.x - cam.x) * zoom,
         (p.y - 32 - cam.y) * zoom,
         bubbleAlpha(bubble),
+      );
+    }
+
+    // The Thawed say their lines to a player who comes near.
+    for (const c of characters) {
+      if (c.voice <= 0) continue;
+      const p = toScreen(c.x, c.y);
+      speechBubble(
+        ctx,
+        c.who.name,
+        c.who.line,
+        (p.x - cam.x) * zoom,
+        (p.y - 30 - cam.y) * zoom,
+        c.voice,
       );
     }
 
@@ -490,6 +513,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
 
     updateJump(jump, dt);
     for (const visitor of visitors) updateVisitor(map, visitor, dt, Math.random, strolls);
+    for (const c of characters) updateCharacter(c, player, dt);
 
     const reach = boothInReach(map, player);
     if (reach !== inReach) {
