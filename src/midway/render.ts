@@ -1514,6 +1514,21 @@ function ferrisWheel(ctx: Ctx, prop: Prop, t: number) {
     }
     ring(side, radius * 0.6, palette.gold, 4);
     ring(side, radius, side > 0 ? palette.blue : palette.blueShade, 4.5);
+    // A faint ghostly glow: wide, see-through strokes added with 'lighter'
+    // stay cheap where shadowBlur would not.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.1 + 0.05 * Math.sin(t * 1.2);
+    ring(side, radius, palette.cloud, 12);
+    ring(side, radius * 0.6, palette.cloud, 8);
+    for (let i = 0; i < cars; i++) {
+      const angle = turn + (i / cars) * Math.PI * 2;
+      const [lx, ly] = onWheel(side, angle);
+      ctx.globalAlpha = 0.45 + 0.35 * Math.sin(t * 3 + i * 1.7);
+      oval(ctx, lx, ly, 4, 4, palette.cloud);
+      oval(ctx, lx, ly, 1.8, 1.8, palette.white);
+    }
+    ctx.restore();
   }
   stroke(ctx, [hubAt(-spread), hubAt(spread)], palette.woodDark, 4);
   const hub = hubAt(spread);
