@@ -2,6 +2,7 @@ import { canvasFont, theme } from '../carnival';
 import bannerUrl from './aidevcon-banner.png';
 import { palette } from './palette';
 import type { Pose } from './jump';
+import { placeFlake, type Flake } from './snow';
 import {
   CART_KINDS,
   toScreen,
@@ -528,7 +529,7 @@ function dome(
     ctx.fill();
   };
   cap(1, [0, 0], palette.snowShade);
-  cap(0.8, [-1.5, -1], palette.snow);
+  cap(0.8, [-1.5, -1], palette.roofSnow);
 }
 
 /** Scallops round the front of a circle. */
@@ -768,7 +769,7 @@ function litWindow(ctx: Ctx, a: Point, b: Point, z0: number, z1: number) {
 /** Snow hanging over an eave from `a` to `b`, in drips of uneven length. */
 function snowDrips(ctx: Ctx, a: Point, b: Point, z: number, count: number, seed: number) {
   const start = at(a.x, a.y, z + 2);
-  ctx.fillStyle = palette.snow;
+  ctx.fillStyle = palette.roofSnow;
   ctx.beginPath();
   ctx.moveTo(start[0], start[1]);
   for (let i = 0; i < count; i++) {
@@ -845,7 +846,7 @@ function snowyRoof(
   poly(
     ctx,
     [at(xa, front, z + 2), at(xb, front, z + 2), at(xb, ym, z + h + 2), at(xa, ym, z + h + 2)],
-    palette.snow,
+    palette.roofSnow,
   );
 }
 
@@ -1519,13 +1520,13 @@ function ferrisWheel(ctx: Ctx, prop: Prop, t: number) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = 0.1 + 0.05 * Math.sin(t * 1.2);
-    ring(side, radius, palette.cloud, 12);
-    ring(side, radius * 0.6, palette.cloud, 8);
+    ring(side, radius, palette.ghostGlow, 12);
+    ring(side, radius * 0.6, palette.ghostGlow, 8);
     for (let i = 0; i < cars; i++) {
       const angle = turn + (i / cars) * Math.PI * 2;
       const [lx, ly] = onWheel(side, angle);
       ctx.globalAlpha = 0.45 + 0.35 * Math.sin(t * 3 + i * 1.7);
-      oval(ctx, lx, ly, 4, 4, palette.cloud);
+      oval(ctx, lx, ly, 4, 4, palette.ghostGlow);
       oval(ctx, lx, ly, 1.8, 1.8, palette.white);
     }
     ctx.restore();
@@ -1963,22 +1964,50 @@ export interface Floater {
   color: string;
 }
 
-/** Balloons someone let go of, drifting up into the sky. */
+/** Paper lanterns someone let go of, drifting up into the sky with a soft glow. */
 export function drawFloaters(ctx: Ctx, floaters: readonly Floater[]) {
   for (const f of floaters) {
     ctx.globalAlpha = Math.max(0, Math.min(1, 6 - f.age));
-    const sway = Math.sin(f.age * 2) * 3;
-    ctx.strokeStyle = palette.metalShade;
-    ctx.lineWidth = 0.8;
+    const x = f.x + Math.sin(f.age * 2) * 3;
+    // The glow: two faint circles rather than a blur, so it stays cheap.
+    ctx.fillStyle = palette.lanternGlow;
+    for (const r of [13, 9]) {
+      ctx.beginPath();
+      ctx.arc(x, f.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = f.color;
     ctx.beginPath();
-    ctx.moveTo(f.x + sway, f.y + 7);
-    ctx.quadraticCurveTo(f.x + sway - 3, f.y + 13, f.x + sway, f.y + 18);
-    ctx.stroke();
-    oval(ctx, f.x + sway, f.y, 5, 6.5, f.color);
-    oval(ctx, f.x + sway - 1.8, f.y - 2.5, 1.4, 2, 'rgba(255,255,255,0.6)');
+    ctx.roundRect(x - 4.5, f.y - 6, 9, 12, 3.5);
+    ctx.fill();
+    oval(ctx, x, f.y + 0.5, 2.2, 3.8, palette.lanternLight);
+    ctx.fillStyle = palette.lanternCap;
+    ctx.fillRect(x - 3, f.y - 7, 6, 1.6);
+    ctx.fillRect(x - 3, f.y + 5.4, 6, 1.6);
   }
   ctx.globalAlpha = 1;
 }
+
+/** Snowflakes over the whole view, in CSS pixels. */
+export function drawSnow(
+  ctx: Ctx,
+  flakes: readonly Flake[],
+  t: number,
+  w: number,
+  h: number,
+  cameraX: number,
+  cameraY: number,
+) {
+  ctx.fillStyle = palette.snowflake;
+  ctx.beginPath();
+  for (const flake of flakes) {
+    const p = placeFlake(flake, t, w, h, cameraX, cameraY, flakePoint);
+    ctx.moveTo(p.x + flake.size, p.y);
+    ctx.arc(p.x, p.y, flake.size, 0, Math.PI * 2);
+  }
+  ctx.fill();
+}
+const flakePoint = { x: 0, y: 0 };
 
 // ── Everything else ───────────────────────────────────────────────────────
 

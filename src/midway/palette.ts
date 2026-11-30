@@ -46,8 +46,9 @@ export const palette = {
   woodLight: '#b7834f',
   board: '#c8955b',
   woodWeathered: '#7a6656',
-  snow: '#f7fbff',
+  roofSnow: '#f7fbff',
   snowShade: '#d3e1f0',
+  ghostGlow: '#bfeafc',
   lamplight: '#ffd27a',
   metal: '#e9e4f2',
   metalShade: '#b9b0cc',
@@ -76,4 +77,10 @@ export const palette = {
     '#9be38a',
   ],
   balloons: [colors.stripeA, colors.accent, '#2b8ccc', colors.water, '#f59ac0'],
+  /** Paper lanterns drifting up into the sky: amber and red. */
+  lanterns: ['#f5a83a', '#f08a24', '#e0452f', colors.stripeA],
+  lanternCap: '#4a2a28',
+  lanternLight: 'rgba(255, 236, 170, 0.75)',
+  lanternGlow: 'rgba(255, 190, 90, 0.18)',
+  snowflake: 'rgba(255, 255, 255, 0.85)',
 } as const;

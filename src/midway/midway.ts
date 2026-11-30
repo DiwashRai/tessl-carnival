@@ -13,6 +13,7 @@ import {
   drawField,
   drawGroundLayer,
   drawProp,
+  drawSnow,
   drawStar,
   drawWalker,
   groundBounds,
@@ -27,6 +28,7 @@ import {
   type FogBank,
   type GroundLayer,
 } from './render';
+import { createSnow } from './snow';
 import { createJump, jumpPose, startJump, updateJump, yelpAlpha } from './jump';
 import {
   bubbleAlpha,
@@ -123,6 +125,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     speed: 1 + Math.random() * 2,
   }));
   const floaters: Floater[] = [];
+  const snow = createSnow(Math.random);
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let nextFloater = 2;
   let inReach: BoothSlot | undefined;
@@ -251,7 +254,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
         x: p.x,
         y: p.y - 24,
         age: 0,
-        color: palette.balloons[Math.floor(Math.random() * palette.balloons.length)],
+        color: palette.lanterns[Math.floor(Math.random() * palette.lanterns.length)],
       });
     }
     for (const f of floaters) {
@@ -416,8 +419,19 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
     drawBunting(ctx, map, t, visible);
     drawFloaters(ctx, floaters);
 
-    // Visitors' thought bubbles, at full resolution so the words stay sharp.
+    // Snow over the whole view, drifting a little with the camera.
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawSnow(
+      ctx,
+      snow,
+      calm ? 0 : t,
+      canvas.clientWidth,
+      canvas.clientHeight,
+      cam.x * zoom,
+      cam.y * zoom,
+    );
+
+    // Visitors' thought bubbles, at full resolution so the words stay sharp.
     for (const bubble of thoughts.bubbles) {
       const p = toScreen(visitors[bubble.visitor].x, visitors[bubble.visitor].y);
       thoughtBubble(
