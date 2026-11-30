@@ -1,18 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import { createStars } from './render';
+import { createIceCeiling, ICE_SPAN } from './render';
 import { seededRandom } from './world';
 
-describe('createStars', () => {
-  it('places the same stars from the same seed', () => {
-    expect(createStars(20, seededRandom(7))).toEqual(createStars(20, seededRandom(7)));
+describe('createIceCeiling', () => {
+  it('builds the same ice from the same seed', () => {
+    expect(createIceCeiling(seededRandom(7))).toEqual(createIceCeiling(seededRandom(7)));
   });
 
-  it('keeps every star inside the sky', () => {
-    for (const star of createStars(200, seededRandom(3))) {
-      expect(star.x).toBeGreaterThanOrEqual(0);
-      expect(star.x).toBeLessThan(1);
-      expect(star.y).toBeGreaterThan(0);
-      expect(star.y).toBeLessThanOrEqual(1);
+  it('hangs every icicle from a point on the edge', () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const ice = createIceCeiling(seededRandom(seed));
+      expect(ice.icicles.length).toBeGreaterThan(0);
+      for (const icicle of ice.icicles) {
+        expect(ice.edge[icicle.at]).toBeDefined();
+        expect(icicle.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('keeps the cracks inside the ice', () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const ice = createIceCeiling(seededRandom(seed));
+      const shallowest = Math.min(...ice.edge);
+      for (const [x, y] of ice.cracks.flat()) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(ICE_SPAN);
+        expect(y).toBeLessThan(shallowest);
+      }
     }
   });
 });

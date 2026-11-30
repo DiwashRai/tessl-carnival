@@ -1919,47 +1919,124 @@ export function drawArch(ctx: Ctx, map: MidwayMap, t: number) {
 
 // ── The sky ───────────────────────────────────────────────────────────────
 
-export interface Star {
-  /** Across the sky, from 0 (left) to 1 (right). */
+/** How far one repeat of the ice ceiling reaches across, in map units. */
+export const ICE_SPAN = 480;
+const ICE_STEP = 24;
+/** The snow lying on top of the ice, seen through it as a pale band. */
+const ICE_SNOW = 8;
+
+export interface IceCeiling {
+  /** How far the ice hangs down from the top of the view, every ICE_STEP across one span. */
+  edge: number[];
+  /** Fixed cracks in the ice, as points within one span. */
+  cracks: Pt[][];
+  /** Icicles hanging from the lower edge, by which edge point they hang from. */
+  icicles: { at: number; length: number; width: number }[];
+}
+
+/** A seeded ice ceiling, so its edge, cracks and icicles stay put. */
+export function createIceCeiling(random: () => number): IceCeiling {
+  const points = ICE_SPAN / ICE_STEP;
+  const edge = Array.from({ length: points }, (_, i) => 32 + (i % 2) * 6 + random() * 10);
+  const cracks = Array.from({ length: 3 }, (_, i) => {
+    let x = (i + 0.25 + random() * 0.5) * (ICE_SPAN / 3);
+    let y = ICE_SNOW;
+    const crack: Pt[] = [[x, y]];
+    for (let j = 0; j < 3; j++) {
+      x += (random() - 0.5) * 20;
+      y += 4 + random() * 3;
+      crack.push([x, y]);
+    }
+    return crack;
+  });
+  const icicles = Array.from({ length: points }, (_, at) => ({
+    at,
+    length: 6 + random() * 18,
+    width: 3 + random() * 3,
+  })).filter((_, i) => i % 3 !== 1);
+  return { edge, cracks, icicles };
+}
+
+/** The underside of the ice, repeated across the view from `offset`, hanging from `top`. */
+export function drawIceCeiling(
+  ctx: Ctx,
+  ice: IceCeiling,
+  offset: number,
+  width: number,
+  top: number,
+) {
+  const { edge } = ice;
+  const start = (((offset % ICE_SPAN) + ICE_SPAN) % ICE_SPAN) - ICE_SPAN;
+  for (let x0 = start; x0 < width; x0 += ICE_SPAN) {
+    ctx.fillStyle = palette.iceCeiling;
+    ctx.beginPath();
+    ctx.moveTo(x0, top);
+    for (let i = 0; i <= edge.length; i++) {
+      ctx.lineTo(x0 + i * ICE_STEP, top + edge[i % edge.length]);
+    }
+    ctx.lineTo(x0 + ICE_SPAN, top);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    for (const icicle of ice.icicles) {
+      const x = x0 + icicle.at * ICE_STEP;
+      const y = top + edge[icicle.at] - 1;
+      ctx.moveTo(x - icicle.width / 2, y);
+      ctx.lineTo(x, y + icicle.length);
+      ctx.lineTo(x + icicle.width / 2, y);
+    }
+    ctx.fill();
+
+    ctx.fillStyle = palette.iceCeilingTop;
+    ctx.fillRect(x0, top, ICE_SPAN, ICE_SNOW);
+
+    ctx.strokeStyle = palette.iceCrack;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (const crack of ice.cracks) {
+      crack.forEach(([x, y], i) =>
+        i === 0 ? ctx.moveTo(x0 + x, top + y) : ctx.lineTo(x0 + x, top + y),
+      );
+    }
+    ctx.stroke();
+  }
+}
+
+export interface Skater {
+  /** Across the ice, from 0 (left) to 1 (right). */
   x: number;
-  /** Up the sky, from 0 (the horizon) to 1 (the top of the view). */
+  /** Into the ice, from 0 (just under the snow) to 1 (near its lower edge). */
   y: number;
+  /** Map units a second it glides along. */
+  speed: number;
   size: number;
 }
 
-/** A field of seeded stars, so they stay in place from frame to frame. */
-export function createStars(count: number, random: () => number): Star[] {
-  return Array.from({ length: count }, () => ({
-    x: random(),
-    y: 0.08 + random() * 0.92,
-    size: 0.4 + random() * 0.6,
-  }));
-}
-
-export function drawStar(ctx: Ctx, x: number, y: number, size: number) {
-  ctx.fillStyle = palette.star;
-  ctx.globalAlpha = 0.45 + size * 0.5;
-  ctx.fillRect(x - size / 2, y - size / 2, size, size);
+/**
+ * A skater's shadow seen from under the ice: a dark figure with soft edges.
+ * The softness is a few see-through layers rather than a blur, so it stays cheap.
+ */
+export function drawSkaterShadow(ctx: Ctx, x: number, y: number, size: number, dir: 1 | -1) {
+  ctx.fillStyle = palette.skaterShadow;
+  ctx.globalAlpha = 0.22;
+  for (const grow of [2.4, 1.2, 0]) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, 7 * size + grow, 2.6 * size + grow, 0, 0, Math.PI * 2);
+    ctx.moveTo(x + dir * 9 * size + 2.2 * size + grow, y - 0.4 * size);
+    ctx.arc(x + dir * 9 * size, y - 0.4 * size, 2.2 * size + grow, 0, Math.PI * 2);
+    ctx.ellipse(
+      x - dir * 9 * size,
+      y + 1.2 * size,
+      5 * size + grow,
+      0.9 * size + grow,
+      dir * 0.12,
+      0,
+      Math.PI * 2,
+    );
+    ctx.fill();
+  }
   ctx.globalAlpha = 1;
-}
-
-export interface FogBank {
-  x: number;
-  y: number;
-  length: number;
-  speed: number;
-}
-
-/** A long, low, see-through bank of fog lying along the horizon. */
-export function drawFogBank(ctx: Ctx, x: number, y: number, length: number) {
-  ctx.fillStyle = palette.fog;
-  ctx.beginPath();
-  ctx.roundRect(x - 60 * length, y - 5, 120 * length, 10, 5);
-  ctx.fill();
-  ctx.fillStyle = palette.fogShade;
-  ctx.beginPath();
-  ctx.roundRect(x - 40 * length, y - 2, 90 * length, 6, 3);
-  ctx.fill();
 }
 
 export interface Floater {
