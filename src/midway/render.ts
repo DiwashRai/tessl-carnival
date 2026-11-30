@@ -1762,24 +1762,46 @@ export function drawArch(ctx: Ctx, map: MidwayMap, t: number) {
 
 // ── The sky ───────────────────────────────────────────────────────────────
 
-export interface Cloud {
+export interface Star {
+  /** Across the sky, from 0 (left) to 1 (right). */
   x: number;
+  /** Up the sky, from 0 (the horizon) to 1 (the top of the view). */
   y: number;
   size: number;
+}
+
+/** A field of seeded stars, so they stay in place from frame to frame. */
+export function createStars(count: number, random: () => number): Star[] {
+  return Array.from({ length: count }, () => ({
+    x: random(),
+    y: 0.08 + random() * 0.92,
+    size: 0.4 + random() * 0.6,
+  }));
+}
+
+export function drawStar(ctx: Ctx, x: number, y: number, size: number) {
+  ctx.fillStyle = palette.star;
+  ctx.globalAlpha = 0.45 + size * 0.5;
+  ctx.fillRect(x - size / 2, y - size / 2, size, size);
+  ctx.globalAlpha = 1;
+}
+
+export interface FogBank {
+  x: number;
+  y: number;
+  length: number;
   speed: number;
 }
 
-export function drawCloud(ctx: Ctx, x: number, y: number, size: number) {
-  ctx.fillStyle = palette.cloud;
+/** A long, low, see-through bank of fog lying along the horizon. */
+export function drawFogBank(ctx: Ctx, x: number, y: number, length: number) {
+  ctx.fillStyle = palette.fog;
   ctx.beginPath();
-  ctx.roundRect(x - 30 * size, y - 8 * size, 60 * size, 12 * size, 6 * size);
-  ctx.arc(x - 14 * size, y - 8 * size, 11 * size, 0, Math.PI * 2);
-  ctx.arc(x + 4 * size, y - 13 * size, 15 * size, 0, Math.PI * 2);
-  ctx.arc(x + 20 * size, y - 6 * size, 9 * size, 0, Math.PI * 2);
+  ctx.roundRect(x - 60 * length, y - 5, 120 * length, 10, 5);
   ctx.fill();
-  ctx.fillStyle = palette.cloudShade;
+  ctx.fillStyle = palette.fogShade;
   ctx.beginPath();
-  ctx.roundRect(x - 30 * size, y, 60 * size, 4 * size, 2 * size);
+  ctx.roundRect(x - 40 * length, y - 2, 90 * length, 6, 3);
   ctx.fill();
 }
 
