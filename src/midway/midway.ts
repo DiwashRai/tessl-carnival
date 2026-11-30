@@ -120,7 +120,7 @@ export function startMidway(canvas: HTMLCanvasElement, options: MidwayOptions): 
   const visitors = createVisitors(map, 9 + FAMOUS_VISITORS.length, Math.random);
   const personas = castPersonas(visitors.length);
   const thoughts = createThoughts(Math.random);
-  const characters = THAWED.map(createCharacter);
+  const characters = THAWED.map((who) => createCharacter(who, map));
   const ice = createIceCeiling(seededRandom(1851));
   const skaters: Skater[] = Array.from({ length: 5 }, (_, i) => ({
     x: i / 5 + Math.random() * 0.1,
